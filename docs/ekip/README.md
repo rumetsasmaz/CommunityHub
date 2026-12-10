@@ -12,6 +12,7 @@ AI kullanıyoruz ama kuralımız tek: **anlamadığın kodu commit etme.** Her P
 |---|---|
 | [GIT-REHBERI.md](GIT-REHBERI.md) | İlk gün. Git'in ne olduğu, her komutun ne yaptığı, günlük akış, sorun çıkınca ne yapılır |
 | [MIMARI.md](MIMARI.md) | İlk hafta. Proje nasıl çalışıyor, bir istek hangi dosyalardan geçiyor, terimler sözlüğü |
+| [OGRENME-YOLU.md](OGRENME-YOLU.md) | Görevlerin için öğrenmen gereken 18 konu: kim neyi ne zaman okumalı, resmi kaynaklar, kendini test etme soruları |
 | [AI-ILE-CALISMA.md](AI-ILE-CALISMA.md) | AI'ı açmadan önce. Sohbetin başına yapıştırılacak metin ve iyi prompt örnekleri |
 | [kisiler/](kisiler/) | Herkesin kendi dosyası: görevleri, sırası, adım adım ne yapacağı |
 | [ai-paket/](ai-paket/) | **Claude'a verilecek tek dosya.** Kurallar + mimari + o kişinin tüm görevlerinin tam metni + kişisel rehberi |
