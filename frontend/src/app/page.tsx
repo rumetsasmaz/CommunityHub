@@ -10,6 +10,7 @@ import { GlobalHeader } from "@/components/global-header";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { goToLogin } from "@/lib/auth-redirect";
 
 export default function Home() {
   const { data: session, status } = useSession();
@@ -98,10 +99,7 @@ export default function Home() {
               size="lg" 
               className="w-full sm:w-auto h-14 px-8 text-xl font-black bg-chart-4 text-black hover:bg-chart-4/90 border-4 border-border shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2 group transition-transform active:translate-y-1 active:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]"
               onClick={() => {
-                sessionStorage.setItem("authRedirect", "/discover");
-                window.location.href = process.env.NEXT_PUBLIC_BACKEND_URL 
-                  ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/google` 
-                  : "http://localhost:3000/auth/google";
+                goToLogin("/discover");
               }}
             >
               Get Started Free

@@ -8,7 +8,13 @@ import { RoleAssignedEvent } from '../events/role-assigned.event';
 
 
 interface UserProps {
-  googleId: GoogleId;
+  // Google ile giriş yapan kullanıcılarda dolu, e-posta/şifre ile kayıt olanlarda boş.
+  googleId?: GoogleId;
+  // Şifrenin kendisi değil, bcrypt hash'i.
+  // string    → şifre var
+  // null      → şifre yok ya da açıkça kaldırıldı (bkz. linkGoogleAccount); kaydedilince sütun NULL olur
+  // undefined → bilinmiyor: kullanıcı hash okunmadan yüklendi (sütun select: false); kaydederken dokunulmaz
+  passwordHash?: string | null;
   email: string;
   displayName: DisplayName;
   avatarUrl?: string;
@@ -27,8 +33,16 @@ export class User extends BaseEntity {
     this.props = props;
   }
 
-  get googleId(): GoogleId {
+  get googleId(): GoogleId | undefined {
     return this.props.googleId;
+  }
+
+  get passwordHash(): string | null | undefined {
+    return this.props.passwordHash;
+  }
+
+  public hasPassword(): boolean {
+    return !!this.props.passwordHash;
   }
 
   get email(): string {
@@ -85,6 +99,7 @@ export class User extends BaseEntity {
       {
         googleId: GoogleId.create(googleId),
         email: email.toLowerCase().trim(),
+        // Google kullanıcısının şifresi yoktur.
         displayName: DisplayName.create(displayName),
         avatarUrl,
         bio,
@@ -106,9 +121,41 @@ export class User extends BaseEntity {
     return user;
   }
 
+  /**
+   * E-posta ve şifre ile kayıt olan yeni kullanıcı.
+   * Domain şifrenin kendisini hiç görmez: hash'leme application katmanında yapılır,
+   * buraya sadece hash gelir. Böylece domain bcrypt gibi bir kütüphaneye bağımlı olmaz.
+   */
+  public static createWithEmail(
+    email: string,
+    displayName: string,
+    passwordHash: string,
+  ): User {
+    if (!passwordHash) {
+      throw new Error('Password hash is required');
+    }
+
+    const id = this.generateId();
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const user = new User(id, {
+      email: normalizedEmail,
+      displayName: DisplayName.create(displayName),
+      passwordHash,
+      roles: [RoleType.GUEST],
+      status: UserStatus.ACTIVE,
+    });
+
+    user.addDomainEvent(
+      new UserRegisteredEvent(id, null, normalizedEmail, displayName, [RoleType.GUEST]),
+    );
+
+    return user;
+  }
+
   public static restore(
     id: string,
-    googleId: string,
+    googleId: string | null | undefined,
     email: string,
     displayName: string,
     roles: RoleType[],
@@ -118,11 +165,14 @@ export class User extends BaseEntity {
     createdAt?: Date,
     updatedAt?: Date,
     primaryTenantId?: string,
+    passwordHash?: string | null,
   ): User {
     return new User(
       id,
       {
-        googleId: GoogleId.create(googleId),
+        googleId: googleId ? GoogleId.create(googleId) : undefined,
+        // Hash okunduysa (null ya da string) olduğu gibi; okunmadıysa undefined kalır.
+        passwordHash,
         email,
         displayName: DisplayName.create(displayName),
         avatarUrl,
@@ -134,6 +184,29 @@ export class User extends BaseEntity {
       createdAt,
       updatedAt,
     );
+  }
+
+  /**
+   * E-posta ile kayıtlı bir kullanıcı aynı e-postayla "Google ile giriş" yaparsa
+   * Google hesabını bu kullanıcıya bağlar.
+   *
+   * Güvenlik: Kayıtta e-posta doğrulaması yok. Yani bu hesabı ve şifresini e-postanın gerçek
+   * sahibi değil, o e-postayı yazan herhangi biri açmış olabilir ("pre-account takeover").
+   * Google ise e-postanın sahibini doğrulamıştır. Bu yüzden bağlarken, kimin koyduğunu
+   * bilmediğimiz şifreyi iptal ediyoruz; hesaba artık sadece Google ile girilebilir.
+   * Kayıtta e-posta doğrulaması eklendiğinde bu kural yeniden değerlendirilmeli.
+   */
+  public linkGoogleAccount(googleId: string): void {
+    if (this.props.googleId) {
+      if (this.props.googleId.value === googleId) {
+        return;
+      }
+      throw new Error('User is already linked to a different Google account');
+    }
+
+    this.props.googleId = GoogleId.create(googleId);
+    this.props.passwordHash = null;
+    this.touch();
   }
 
 

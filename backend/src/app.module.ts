@@ -1,4 +1,5 @@
 // src/app.module.ts
+import { join } from 'path';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -35,6 +36,12 @@ import { DataSource } from 'typeorm';
         database: configService.get<string>('DB_DATABASE'),
         autoLoadEntities: true,
         synchronize: false,
+        // Uygulama açılırken bekleyen migration'ları uygular. Böylece sıfırdan kurulan
+        // bir veritabanı da, yeni migration içeren bir branch'i çeken biri de elle komut
+        // çalıştırmadan güncel şemayla başlar. Sadece derlenmiş .js dosyaları: klasörde
+        // .d.ts dosyaları da var ve TypeORM onları migration sanıp yüklemeye çalışırdı.
+        migrations: [join(__dirname, '..', 'database', 'migrations', '*.js')],
+        migrationsRun: true,
         logging: 'all',
               }),
       inject: [ConfigService],
