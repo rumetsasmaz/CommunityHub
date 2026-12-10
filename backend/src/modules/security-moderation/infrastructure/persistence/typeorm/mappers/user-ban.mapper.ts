@@ -9,6 +9,9 @@ export class UserBanMapper {
       reason: raw.reason,
       moderatorId: raw.moderatorId,
       banUntil: raw.banUntil || undefined,
+      liftedAt: raw.liftedAt || undefined,
+      liftedBy: raw.liftedBy || undefined,
+      liftReason: raw.liftReason || undefined,
     }, raw.createdAt, raw.updatedAt);
   }
 
@@ -20,6 +23,9 @@ export class UserBanMapper {
     orm.reason = entity.reason;
     orm.moderatorId = entity.moderatorId;
     orm.banUntil = entity.banUntil || null;
+    orm.liftedAt = entity.liftedAt || null;
+    orm.liftedBy = entity.liftedBy || null;
+    orm.liftReason = entity.liftReason || null;
     orm.createdAt = entity.createdAt;
     orm.updatedAt = entity.updatedAt;
     return orm;

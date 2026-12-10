@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan } from 'typeorm';
+import { Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
-import { UserBan } from '../../../../domain/entities/user-ban.entity';
+import { BAN_ACTIONS, UserBan } from '../../../../domain/entities/user-ban.entity';
 import { IUserBanRepository } from '../../../../domain/repositories/user-ban.repository.interface';
 import { UserBanOrmEntity } from '../entities/user-ban.orm-entity';
 import { UserBanMapper } from '../mappers/user-ban.mapper';
@@ -45,23 +45,44 @@ export class UserBanRepository implements IUserBanRepository {
     return orm ? UserBanMapper.toDomain(orm) : null;
   }
 
+  /**
+   * "Yürürlükteki ban" koşulu. Domain'deki UserBan.isActiveAt ile aynı tanım:
+   * gerçek bir ban işlemi, kaldırılmamış, süresiz ya da süresi dolmamış.
+   */
+  private activeBansQuery(alias: string) {
+    return this.createTenantQueryBuilder(alias)
+      .andWhere(`${alias}.action IN (:...banActions)`, { banActions: [...BAN_ACTIONS] })
+      .andWhere(`${alias}.liftedAt IS NULL`)
+      .andWhere(`(${alias}.banUntil IS NULL OR ${alias}.banUntil > :now)`, { now: new Date() });
+  }
+
   async findActiveByUserId(userId: string): Promise<UserBan | null> {
-    const now = new Date();
-    const orm = await this.createTenantQueryBuilder('userBan')
+    const orm = await this.activeBansQuery('userBan')
       .andWhere('userBan.userId = :userId', { userId })
-      .andWhere('userBan.banUntil > :now', { now })
+      .orderBy('userBan.createdAt', 'DESC')
       .getOne();
+    return orm ? UserBanMapper.toDomain(orm) : null;
+  }
 
-    if (orm) {
-      return UserBanMapper.toDomain(orm);
-    }
-
-    const permORM = await this.createTenantQueryBuilder('userBan')
+  async findAllActiveByUserId(userId: string): Promise<UserBan[]> {
+    const orms = await this.activeBansQuery('userBan')
       .andWhere('userBan.userId = :userId', { userId })
-      .andWhere('userBan.banUntil IS NULL')
-      .getOne();
+      .orderBy('userBan.createdAt', 'DESC')
+      .getMany();
+    return orms.map((orm) => UserBanMapper.toDomain(orm));
+  }
 
-    return permORM ? UserBanMapper.toDomain(permORM) : null;
+  async findActive(limit: number, offset: number): Promise<UserBan[]> {
+    const orms = await this.activeBansQuery('userBan')
+      .orderBy('userBan.createdAt', 'DESC')
+      .take(limit)
+      .skip(offset)
+      .getMany();
+    return orms.map((orm) => UserBanMapper.toDomain(orm));
+  }
+
+  async countActive(): Promise<number> {
+    return this.activeBansQuery('userBan').getCount();
   }
 
   async findByUserId(userId: string, limit: number, offset: number): Promise<UserBan[]> {
