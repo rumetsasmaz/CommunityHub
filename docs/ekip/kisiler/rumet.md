@@ -64,11 +64,15 @@ Değişiklik gerekiyorsa **Request changes**, tamamsa **Approve**.
 ## Bölüm 3 — Merge nasıl yapılır
 
 1. CI yeşil, en az bir onay var (kendi PR'ların hariç), tüm yorumlar resolve edilmiş.
-2. **Squash and merge** (repo sadece buna izin veriyor). Bu, PR'daki tüm commit'leri `main`'de tek bir commit yapar.
-3. Squash commit başlığını düzelt: `feat(clubs): kulüp ekranları (#12)` biçiminde, Conventional Commits.
+2. PR sayfasında "Merging is blocked — Cannot update this protected ref" yazacak. Bu normal: `main`'i sadece admin
+   güncelleyebilsin diye kurduğumuz kural. **Merge without waiting for requirements to be met (bypass rules)**
+   kutusunu işaretle. Bu kutu sadece sende görünür, ekip üyelerinde çıkmaz. Kutuyu 1. maddedeki kontroller
+   bitmeden işaretleme; aksi halde kural bir anlam taşımaz.
+3. **Squash and merge** (repo sadece buna izin veriyor). Bu, PR'daki tüm commit'leri `main`'de tek bir commit yapar.
+4. Squash commit başlığını düzelt: `feat(clubs): kulüp ekranları (#12)` biçiminde, Conventional Commits.
    Açıklamadaki gereksiz satırları temizle.
-4. Branch otomatik silinir, issue `Closes #N` sayesinde otomatik kapanır.
-5. Gruba yaz: "#N merge oldu, herkes `git switch main` ve `git pull` yapsın. Branch'i açık olan `git merge main` yapsın."
+5. Branch otomatik silinir, issue `Closes #N` sayesinde otomatik kapanır.
+6. Gruba yaz: "#N merge oldu, herkes `git switch main` ve `git pull` yapsın. Branch'i açık olan `git merge main` yapsın."
 
 ### Merge sırası (çakışmaları azaltmak için)
 1. Isınma PR'ları (#9, #10) — en hızlı
