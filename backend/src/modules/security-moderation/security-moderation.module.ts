@@ -13,9 +13,11 @@ import { UserBanRepository } from './infrastructure/persistence/typeorm/reposito
 import { CreateReportHandler } from './application/commands/create-report/create-report.handler';
 import { ResolveReportHandler } from './application/commands/resolve-report/resolve-report.handler';
 import { BanUserHandler } from './application/commands/ban-user/ban-user.handler';
+import { UnbanUserHandler } from './application/commands/unban-user/unban-user.handler';
 
 import { GetReportsHandler } from './application/queries/get-reports/get-reports.handler';
 import { GetRolesHandler } from './application/queries/get-roles/get-roles.handler';
+import { GetActiveBansHandler } from './application/queries/get-active-bans/get-active-bans.handler';
 
 import { ContentReviewService } from './application/services/content-review.service';
 import { ModerationController } from './presentation/controllers/moderation.controller';
@@ -24,11 +26,13 @@ const CommandHandlers = [
   CreateReportHandler,
   ResolveReportHandler,
   BanUserHandler,
+  UnbanUserHandler,
 ];
 
 const QueryHandlers = [
   GetReportsHandler,
   GetRolesHandler,
+  GetActiveBansHandler,
 ];
 
 @Module({
