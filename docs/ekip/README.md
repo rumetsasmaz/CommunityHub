@@ -30,6 +30,24 @@ Repo kökündeki [`CLAUDE.md`](../../CLAUDE.md) AI'ın uyması gereken kurallar�
 Görev panosu: https://github.com/users/rumetsasmaz/projects/1
 Issue'lar: https://github.com/rumetsasmaz/CommunityHub/issues
 
+## Yol haritası
+
+İşler üç tura ayrıldı. Her tur bir GitHub milestone'u:
+https://github.com/rumetsasmaz/CommunityHub/milestones
+
+| Tur | Hafta | Odak | Issue'lar |
+|---|---|---|---|
+| **Tur 1: Temeller** | 1-4 | Isınma, CI, güvenlik, eksik ana ekranlar (kulüpler, bildirimler, moderasyon, API anahtarları), e-posta girişi | #1-#10 |
+| **Tur 2: Eksik ekranlar ve sağlamlık** | 5-8 | Backend'i hazır olan ama ekranı olmayan özellikler (toplantı detayı, görev filtreleri, profil, topluluk ayarları), örnek veri, hata formatı, sayfalama, bildirimler, API dokümanı | #12-#22 |
+| **Tur 3: Kalite ve yenileme** | 9-12 | e2e ve frontend testleri, paket güncellemeleri ve major yükseltmeler, Türkçe/İngilizce, mobil uyum | #23-#28 |
+
+**Yeni bir iş almak:** Elindeki görev merge olunca kendi turundaki ya da bir sonraki turdaki atanmamış bir issue'yu seç,
+issue'ya "Bunu alıyorum" yaz ve lider seni atayana kadar bekle. Her seferinde bir görev: elinde açık bir PR varken
+yenisine başlama. Kolay → Orta → Zor sırasıyla ilerle.
+
+**İlk önce yapılması faydalı olanlar:** #17 örnek veri (herkesin testini kolaylaştırır), #18 hata formatı
+(frontend'deki hata mesajlarını düzeltir), #22 API dokümanı (frontend yazan herkes kullanır).
+
 ## Ekip kuralları
 
 1. **`main`'e kimse doğrudan push etmez.** Zaten engelli. Herkes kendi branch'inde çalışır.
