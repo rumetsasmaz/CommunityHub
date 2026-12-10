@@ -34,6 +34,17 @@ export class UserRepository implements IUserRepository {
     return ormEntity ? UserMapper.toDomain(ormEntity) : null;
   }
 
+  async findByEmailWithPassword(email: string): Promise<User | null> {
+    // passwordHash sütunu ORM entity'de `select: false`; burada sadece giriş
+    // kontrolü için addSelect ile açıkça istiyoruz.
+    const ormEntity = await this.repository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email })
+      .getOne();
+    return ormEntity ? UserMapper.toDomain(ormEntity) : null;
+  }
+
   async findAll(): Promise<User[]> {
     const ormEntities = await this.repository.find();
     return ormEntities.map(UserMapper.toDomain);

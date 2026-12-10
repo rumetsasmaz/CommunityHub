@@ -7,7 +7,12 @@ export class UserMapper {
     const ormEntity = new UserOrmEntity();
 
     ormEntity.id = user.id;
-    ormEntity.googleId = user.googleId.value;
+    ormEntity.googleId = user.googleId?.value ?? null;
+    // Hash sadece varsa yazılır. undefined bırakılırsa TypeORM save() bu sütuna dokunmaz;
+    // böylece passwordHash'i okunmadan yüklenmiş bir kullanıcıyı kaydetmek hash'i silmez.
+    if (user.passwordHash) {
+      ormEntity.passwordHash = user.passwordHash;
+    }
     ormEntity.email = user.email;
     ormEntity.displayName = user.displayName.value;
     ormEntity.avatarUrl = user.avatarUrl;
@@ -34,6 +39,7 @@ export class UserMapper {
       ormEntity.createdAt,
       ormEntity.updatedAt,
       ormEntity.primaryTenantId,
+      ormEntity.passwordHash,
     );
   }
 }
