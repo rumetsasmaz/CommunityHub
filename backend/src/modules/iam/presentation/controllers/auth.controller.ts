@@ -1,4 +1,15 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards, ValidationPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+  ValidationPipe,
+} from '@nestjs/common';
 import { CommandBus } from '@nestjs/cqrs';
 import { GoogleAuthGuard } from '../../infrastructure/guards/google-auth.guard';
 import { RegisterUserCommand } from '../../application/commands/register-user/register-user.command';
@@ -19,7 +30,10 @@ import { TenantOptional } from 'src/shared/decorators/tenant-optional.decorator'
  * endpoint'lerin DTO kurallarını burada çalıştırıyoruz. whitelist: DTO'da olmayan
  * alanları atar; forbidNonWhitelisted: öyle bir alan gelirse 400 döner.
  */
-const validate = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true });
+const validate = new ValidationPipe({
+  whitelist: true,
+  forbidNonWhitelisted: true,
+});
 
 interface AuthResponse {
   accessToken: string;
@@ -36,8 +50,7 @@ export class AuthController {
   @Get('google')
   @Public()
   @UseGuards(GoogleAuthGuard)
-  async googleAuth() {
-  }
+  async googleAuth() {}
 
   @Get('google/callback')
   @Public()
@@ -58,7 +71,9 @@ export class AuthController {
   @Post('register')
   @Public()
   @TenantOptional()
-  async register(@Body(validate) dto: RegisterWithEmailDto): Promise<AuthResponse> {
+  async register(
+    @Body(validate) dto: RegisterWithEmailDto,
+  ): Promise<AuthResponse> {
     const user: User = await this.commandBus.execute(
       new RegisterWithEmailCommand(dto.email, dto.displayName, dto.password),
     );
@@ -87,7 +102,11 @@ export class AuthController {
   private toAuthResponse(user: User): AuthResponse {
     return {
       accessToken: this.authTokenService.issueFor(user),
-      user: { id: user.id, email: user.email, displayName: user.displayName.value },
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName.value,
+      },
     };
   }
 }

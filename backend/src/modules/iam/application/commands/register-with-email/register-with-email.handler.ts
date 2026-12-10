@@ -9,7 +9,9 @@ import type { IUserRepository } from '../../../domain/repositories/user.reposito
 export const BCRYPT_ROUNDS = 12;
 
 @CommandHandler(RegisterWithEmailCommand)
-export class RegisterWithEmailHandler implements ICommandHandler<RegisterWithEmailCommand> {
+export class RegisterWithEmailHandler
+  implements ICommandHandler<RegisterWithEmailCommand>
+{
   constructor(
     @Inject('IUserRepository')
     private readonly userRepository: IUserRepository,
@@ -22,7 +24,9 @@ export class RegisterWithEmailHandler implements ICommandHandler<RegisterWithEma
     const existing = await this.userRepository.findByEmail(email);
     if (existing) {
       // Google ile kayıtlı biri de olabilir; o durumda "Google ile giriş yap" demek doğru yönlendirme.
-      throw new ConflictException('Bu e-posta adresiyle kayıtlı bir hesap zaten var');
+      throw new ConflictException(
+        'Bu e-posta adresiyle kayıtlı bir hesap zaten var',
+      );
     }
 
     const passwordHash = await bcrypt.hash(command.password, BCRYPT_ROUNDS);

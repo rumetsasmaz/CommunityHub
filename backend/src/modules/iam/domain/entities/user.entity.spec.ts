@@ -1,10 +1,11 @@
 import { User } from './user.entity';
 import { RoleType } from '../enums/role-type.enum';
 import { UserStatus } from '../enums/user-status.enum';
+import { UserRegisteredEvent } from '../events/user-registered.event';
 
 describe('User', () => {
   describe('createWithEmail', () => {
-    it('Google kimliği olmadan, şifre hash\'iyle kullanıcı oluşturur', () => {
+    it("Google kimliği olmadan, şifre hash'iyle kullanıcı oluşturur", () => {
       const user = User.createWithEmail('Ayse@Ornek.com ', 'Ayşe', 'hash');
 
       expect(user.googleId).toBeUndefined();
@@ -19,11 +20,13 @@ describe('User', () => {
       const user = User.createWithEmail('ayse@ornek.com', 'Ayşe', 'hash');
 
       expect(user.events).toHaveLength(1);
-      expect(user.events[0].googleId).toBeNull();
+      expect((user.events[0] as UserRegisteredEvent).googleId).toBeNull();
     });
 
     it('hash olmadan kullanıcı oluşturmaz', () => {
-      expect(() => User.createWithEmail('ayse@ornek.com', 'Ayşe', '')).toThrow();
+      expect(() =>
+        User.createWithEmail('ayse@ornek.com', 'Ayşe', ''),
+      ).toThrow();
     });
   });
 
@@ -39,8 +42,18 @@ describe('User', () => {
   describe('restore', () => {
     it('googleId null olan bir kaydı geri yükleyebilir', () => {
       const user = User.restore(
-        'id-1', null, 'ayse@ornek.com', 'Ayşe', [RoleType.GUEST], UserStatus.ACTIVE,
-        undefined, undefined, undefined, undefined, undefined, 'hash',
+        'id-1',
+        null,
+        'ayse@ornek.com',
+        'Ayşe',
+        [RoleType.GUEST],
+        UserStatus.ACTIVE,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        'hash',
       );
 
       expect(user.googleId).toBeUndefined();

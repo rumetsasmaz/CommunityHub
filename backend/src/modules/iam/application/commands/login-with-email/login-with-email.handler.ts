@@ -1,5 +1,9 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { ForbiddenException, Inject, UnauthorizedException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  UnauthorizedException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { LoginWithEmailCommand } from './login-with-email.command';
 import { User } from '../../../domain/entities/user.entity';
@@ -14,10 +18,13 @@ export const INVALID_CREDENTIALS_MESSAGE = 'E-posta veya şifre hatalı';
  * cevap süresine bakarak hangi e-postaların kayıtlı olduğunu çıkaramaz (timing attack).
  */
 let dummyHash: Promise<string> | undefined;
-const getDummyHash = () => (dummyHash ??= bcrypt.hash('kullanici-yok', BCRYPT_ROUNDS));
+const getDummyHash = () =>
+  (dummyHash ??= bcrypt.hash('kullanici-yok', BCRYPT_ROUNDS));
 
 @CommandHandler(LoginWithEmailCommand)
-export class LoginWithEmailHandler implements ICommandHandler<LoginWithEmailCommand> {
+export class LoginWithEmailHandler
+  implements ICommandHandler<LoginWithEmailCommand>
+{
   constructor(
     @Inject('IUserRepository')
     private readonly userRepository: IUserRepository,
