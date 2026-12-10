@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { usePathname } from "next/navigation";
+import { goToLogin } from "@/lib/auth-redirect";
 
 export function GlobalHeader() {
   const { data: session, status } = useSession();
@@ -90,10 +91,7 @@ export function GlobalHeader() {
           <Button 
             className="font-bold text-sm h-10 px-6 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] border-2 border-border hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 active:shadow-none transition-all"
             onClick={() => {
-              sessionStorage.setItem("authRedirect", pathname);
-              window.location.href = process.env.NEXT_PUBLIC_BACKEND_URL 
-                ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/google` 
-                : "http://localhost:3000/api/auth/google";
+              goToLogin(pathname);
             }}
           >
             Login
