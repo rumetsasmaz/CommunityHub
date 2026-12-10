@@ -1,7 +1,13 @@
 # Rumet (lider) — rehber
 
 **Rolün:** Ekip lideri. PR'ları review eder ve **tek merge eden** sensin.
-**Kendi görevlerin:** #8 E-posta ve şifre ile giriş, #5 Moderasyon (backend kısmı)
+
+**Tur 1:** #8 E-posta ve şifre ile giriş → #5 Moderasyon (backend)  
+**Tur 2:** #17 Örnek veri (seed) → #19 Sayfalama → #21 Upstream PR #51 incelemesi  
+**Tur 3:** #26 Major sürüm yükseltme planı
+
+**Claude ile çalışırken:** [`../ai-paket/rumet.md`](../ai-paket/rumet.md) dosyasını claude.ai'de yeni sohbete ekle. İçinde kurallar, mimari ve tüm görevlerinin tam metni var.
+
 
 Liderlik de öğrenilecek bir beceri. Bu dosyanın ilk yarısı onun hakkında.
 
@@ -153,6 +159,20 @@ Atacan'a ya da Yakup'a verilebilir. Backend'i bitirince issue'ya frontend için 
 1. `UnbanUserCommand` + handler + `POST /api/security-moderation/users/:userId/unban`
 2. Banlı kullanıcıları listeleyen query (frontend paneli için)
 3. Domain'de "zaten banlı değilse unban edilemez" gibi kuralları entity'de tut; test yaz.
+
+---
+
+## Bölüm 5b — Tur 2 ve Tur 3 görevlerin
+
+| Sıra | Issue | Not |
+|---|---|---|
+| 3 | [#17 Örnek veri (seed)](https://github.com/rumetsasmaz/CommunityHub/issues/17) | Tur 2'nin **ilk** işi olsun: herkesin testini hızlandırır. #8 bittiyse seed kullanıcıları şifreyle girebilsin. |
+| 4 | [#19 Sayfalama](https://github.com/rumetsasmaz/CommunityHub/issues/19) | Cevap şekli değişeceği için frontend'i de birlikte güncelle; Atacan/Yakup'un açık PR'larını etkileyebilir, merge zamanını ona göre seç. |
+| 5 | [#21 Upstream PR #51](https://github.com/rumetsasmaz/CommunityHub/issues/21) | Başkasının PR'ını review etme alıştırması; ekibe örnek olur. |
+| 6 | [#26 Major yükseltme planı](https://github.com/rumetsasmaz/CommunityHub/issues/26) | Önce sadece plan (`docs/upgrade-plan.md`). Yükseltmeyi Tur 3'ün sonuna, diğer PR'lar merge olduktan sonraya bırak. |
+
+**Boşta kalan iş:** #5'in frontend kısmı (raporla butonu, `/dashboard/moderation` sayfası). Backend'i bitirince issue'ya endpoint'leri yaz;
+erken biten kim olursa (muhtemelen Atacan ya da Yakup) ona ver.
 
 ---
 

@@ -14,18 +14,32 @@ AI kullanıyoruz ama kuralımız tek: **anlamadığın kodu commit etme.** Her P
 | [MIMARI.md](MIMARI.md) | İlk hafta. Proje nasıl çalışıyor, bir istek hangi dosyalardan geçiyor, terimler sözlüğü |
 | [AI-ILE-CALISMA.md](AI-ILE-CALISMA.md) | AI'ı açmadan önce. Sohbetin başına yapıştırılacak metin ve iyi prompt örnekleri |
 | [kisiler/](kisiler/) | Herkesin kendi dosyası: görevleri, sırası, adım adım ne yapacağı |
+| [ai-paket/](ai-paket/) | **Claude'a verilecek tek dosya.** Kurallar + mimari + o kişinin tüm görevlerinin tam metni + kişisel rehberi |
 
 Repo kökündeki [`CLAUDE.md`](../../CLAUDE.md) AI'ın uyması gereken kuralları içerir. Claude Code onu kendisi okur.
 
+### Claude ile çalışmaya başlamak (claude.ai)
+
+1. `docs/ekip/ai-paket/<adın>.md` dosyasını indir (GitHub'da dosyayı aç → sağ üstte **Download raw file**) ya da klonladığın repodan al.
+2. claude.ai'de **yeni sohbet** aç, dosyayı sohbete ekle.
+3. Yaz: *"Ben <adın>. Şu an #<issue numarası> üzerindeyim, başlayalım."*
+4. Her yeni görevde yeni sohbet aç. Dosya güncellenmiş olabilir; önce `git pull` yap ya da tekrar indir.
+
+Claude Code kullanıyorsan buna gerek yok: repo klasöründe başlat, `CLAUDE.md`'yi kendisi okur. İlk mesajda
+`docs/ekip/ai-paket/<adın>.md` dosyasını da okumasını söyle.
+
 ## Kim ne yapıyor
 
-| Kişi | Rehberi | Görevler (sırayla) |
-|---|---|---|
-| Atacan | [kisiler/atacan.md](kisiler/atacan.md) | #10 Isınma PR'ı → #4 Kulüp ekranları |
-| Yakup | [kisiler/yakup.md](kisiler/yakup.md) | #9 Isınma PR'ı → #1 CI ve health → #2 Domain testleri |
-| Şuayb | [kisiler/suayb.md](kisiler/suayb.md) | #3 Güvenlik → #6 API anahtarları |
-| Rumet (lider) | [kisiler/rumet.md](kisiler/rumet.md) | Review + merge, #8 E-posta girişi, #5 Moderasyon |
-| Sonraki tur | — | #7 Gerçek zamanlı bildirimler |
+Herkesin 12 haftalık görev sırası belli ve issue'lar atanmış durumda. Sırayla ilerle; bir görev merge olmadan
+sıradakine başlama.
+
+| Kişi | Tur 1 (hafta 1-4) | Tur 2 (hafta 5-8) | Tur 3 (hafta 9-12) |
+|---|---|---|---|
+| [Atacan](kisiler/atacan.md) | #10 Isınma → #4 Kulüp ekranları | #14 Profil → #16 Toast/durumlar → #12 Toplantı detayı | #28 Mobil uyum → #27 TR/EN |
+| [Yakup](kisiler/yakup.md) | #9 Isınma → #1 CI ve health → #2 Domain testleri | #22 API dokümanı → #15 Topluluk ayarları → #13 Görev filtreleri | #25 Paket güncellemeleri → #24 Frontend testleri |
+| [Şuayb](kisiler/suayb.md) | #3 Güvenlik → #6 API anahtarları | #18 Hata formatı → #20 Bildirim handler'ları → #7 Canlı bildirimler | #23 Backend e2e testleri |
+| [Rumet](kisiler/rumet.md) (lider) | Review + merge, #8 E-posta girişi → #5 Moderasyon (backend) | #17 Örnek veri → #19 Sayfalama → #21 Upstream PR #51 | #26 Major yükseltme planı |
+| Boşta | #5'in frontend kısmı (raporla butonu, moderasyon sayfası): erken bitiren alır | | |
 
 Görev panosu: https://github.com/users/rumetsasmaz/projects/1
 Issue'lar: https://github.com/rumetsasmaz/CommunityHub/issues
@@ -41,12 +55,12 @@ https://github.com/rumetsasmaz/CommunityHub/milestones
 | **Tur 2: Eksik ekranlar ve sağlamlık** | 5-8 | Backend'i hazır olan ama ekranı olmayan özellikler (toplantı detayı, görev filtreleri, profil, topluluk ayarları), örnek veri, hata formatı, sayfalama, bildirimler, API dokümanı | #12-#22 |
 | **Tur 3: Kalite ve yenileme** | 9-12 | e2e ve frontend testleri, paket güncellemeleri ve major yükseltmeler, Türkçe/İngilizce, mobil uyum | #23-#28 |
 
-**Yeni bir iş almak:** Elindeki görev merge olunca kendi turundaki ya da bir sonraki turdaki atanmamış bir issue'yu seç,
-issue'ya "Bunu alıyorum" yaz ve lider seni atayana kadar bekle. Her seferinde bir görev: elinde açık bir PR varken
-yenisine başlama. Kolay → Orta → Zor sırasıyla ilerle.
+**Erken bitirirsen:** Sırandaki bir sonraki işe geç. Bütün sıran bittiyse "Boşta" satırındaki işi ya da yeni
+açılacak issue'ları liderle konuş. Takvim esnek: biri yavaş kalırsa işler el değiştirebilir, bunu lider karar verir.
 
-**İlk önce yapılması faydalı olanlar:** #17 örnek veri (herkesin testini kolaylaştırır), #18 hata formatı
-(frontend'deki hata mesajlarını düzeltir), #22 API dokümanı (frontend yazan herkes kullanır).
+**Tur 2'de önce gelmesi faydalı olanlar:** #17 örnek veri (herkesin testini kolaylaştırır), #18 hata formatı
+(frontend'deki hata mesajlarını düzeltir), #22 API dokümanı (frontend yazan herkes kullanır). Hepsi ilgili
+kişinin sırasında Tur 2'nin başında.
 
 ## Ekip kuralları
 

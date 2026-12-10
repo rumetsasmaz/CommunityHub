@@ -1,6 +1,11 @@
 # Atacan — görev rehberi
 
-**Sıran:** #10 Isınma PR'ı → #4 Kulüp ekranları
+**Tur 1:** #10 Isınma PR'ı → #4 Kulüp ekranları  
+**Tur 2:** #14 Profil sayfası → #16 Toast ve durumlar → #12 Toplantı detayı  
+**Tur 3:** #28 Mobil uyum → #27 Türkçe/İngilizce
+
+**Claude ile çalışırken:** [`../ai-paket/atacan.md`](../ai-paket/atacan.md) dosyasını claude.ai'de yeni sohbete ekle. İçinde kurallar, mimari ve tüm görevlerinin tam metni var.
+
 **Alanın:** Frontend (Next.js + React)
 **Review eden ve merge eden:** Rumet
 
@@ -122,6 +127,21 @@ API dokümantasyonu okumak, bir özelliği küçük commit'lere bölmek.
 - `app/dashboard/clubs/[clubId]/page.tsx` dosyasında `clubId` değerini nereden alıyorsun?
 - "Katıl" butonuna basınca hangi dosyalardan hangi sırayla geçiliyor (frontend → backend → veritabanı)?
 - Hook yazmak yerine `apiClient`'ı doğrudan sayfada çağırsaydık ne kaybederdik?
+
+---
+
+## Tur 2 ve Tur 3 görevleri
+
+Tur 1'deki gibi her görevde aynı döngü: **oku → planla (issue'ya yorum olarak yaz) → küçük adımlarla uygula → Draft PR → review**.
+Ayrıntılar issue'larda ve AI paketinde.
+
+| Sıra | Issue | Sana not |
+|---|---|---|
+| 3 | [#14 Profil sayfası](https://github.com/rumetsasmaz/CommunityHub/issues/14) | #4'te öğrendiğin dinamik route'un aynısı. Kısa sürmeli; hızını burada göreceksin. |
+| 4 | [#16 Toast ve durumlar](https://github.com/rumetsasmaz/CommunityHub/issues/16) | İlk kez **yeni paket** ekleyeceksin: önce issue'ya hangi paketi neden seçtiğini yaz, Rumet onaylasın. |
+| 5 | [#12 Toplantı detayı](https://github.com/rumetsasmaz/CommunityHub/issues/12) | Büyük iş. `calendar/page.tsx` 921 satır; önce onu parçalara ayırma planı çıkar. PR'ı ikiye bölebilirsin (önce taşıma, sonra yeni özellikler). |
+| 6 | [#28 Mobil uyum](https://github.com/rumetsasmaz/CommunityHub/issues/28) | Artık bütün sayfaları tanıyorsun. Önce sorunları ekran görüntüsüyle listele, sonra düzelt. |
+| 7 | [#27 Türkçe/İngilizce](https://github.com/rumetsasmaz/CommunityHub/issues/27) | Paket seçimi yine Rumet onayıyla. Önce sadece dashboard; çalışınca diğer sayfalar. |
 
 ---
 

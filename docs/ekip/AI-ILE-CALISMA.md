@@ -8,7 +8,7 @@ PR'daki her satırın sorumlusu sensin ve cuma toplantısında onu anlatacaksın
 | Araç | Kuralları nasıl öğrenir |
 |---|---|
 | **Claude Code** (terminal, VS Code eklentisi, masaüstü uygulaması) | Repo kökündeki `CLAUDE.md`'yi kendisi okur. Projeyi açtığın klasörde başlatman yeterli. |
-| **claude.ai sohbeti, ChatGPT vb.** | Repoyu göremez. Sohbetin başına aşağıdaki **başlangıç metnini** yapıştır, sonra soracağın dosyaların içeriğini de yapıştır. |
+| **claude.ai sohbeti** | Repoyu göremez. **Kendi AI paketini** (`docs/ekip/ai-paket/<adın>.md`) yeni sohbete ekle; içinde kurallar, mimari ve görevlerin var. Paket yoksa ya da ChatGPT gibi başka bir araç kullanıyorsan aşağıdaki **başlangıç metnini** yapıştır. |
 | **Cursor / Copilot** | `AGENTS.md` → `CLAUDE.md`'yi okumasını söyler. Emin olmak için ilk mesajında "CLAUDE.md'yi oku ve kurallarına uy" yaz. |
 
 ## 2. Başlangıç metni (her yeni sohbetin başına yapıştır)

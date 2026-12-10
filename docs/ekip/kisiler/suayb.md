@@ -1,6 +1,11 @@
 # Şuayb — görev rehberi
 
-**Sıran:** #3 Güvenlik sertleştirme → #6 API anahtarları
+**Tur 1:** #3 Güvenlik sertleştirme → #6 API anahtarları  
+**Tur 2:** #18 Ortak hata formatı → #20 Bildirim handler'ları → #7 Gerçek zamanlı bildirimler  
+**Tur 3:** #23 Backend e2e testleri
+
+**Claude ile çalışırken:** [`../ai-paket/suayb.md`](../ai-paket/suayb.md) dosyasını claude.ai'de yeni sohbete ekle. İçinde kurallar, mimari ve tüm görevlerinin tam metni var.
+
 **Alanın:** Backend (NestJS)
 **Review eden ve merge eden:** Rumet
 
@@ -128,6 +133,20 @@ gizli bilgileri hash'leyerek saklamak, scope tabanlı yetkilendirme.
 ### Kontrol
 - JWT ile giriş ve API key ile giriş arasındaki fark ne? Hangisi ne zaman kullanılır?
 - Secret neden veritabanında hash'li tutuluyor ve kullanıcıya neden bir kez gösteriliyor?
+
+---
+
+## Tur 2 ve Tur 3 görevleri
+
+Her görevde aynı döngü: **oku → planla (issue'ya yorum olarak yaz) → küçük adımlarla uygula → Draft PR → review**.
+Ayrıntılar issue'larda ve AI paketinde.
+
+| Sıra | Issue | Sana not |
+|---|---|---|
+| 3 | [#18 Ortak hata formatı](https://github.com/rumetsasmaz/CommunityHub/issues/18) | #3'te `ValidationPipe` ile başladığın işin devamı: hatalar istemciye nasıl dönüyor? Frontend'deki etkisini de dene. |
+| 4 | [#20 Bildirim handler'ları](https://github.com/rumetsasmaz/CommunityHub/issues/20) | Olay tabanlı mimariye giriş. `participant-added.handler.ts` örnek; her handler'a test. |
+| 5 | [#7 Gerçek zamanlı bildirimler](https://github.com/rumetsasmaz/CommunityHub/issues/7) | #20'nin üstüne kurulur: artık oluşan bildirimleri tarayıcıya canlı taşıyacaksın. Frontend kısmında takılırsan Atacan'la eşli çalış. |
+| 6 | [#23 Backend e2e testleri](https://github.com/rumetsasmaz/CommunityHub/issues/23) | En zor test işi. Yakup'un CI'ına yeni bir job ekleyeceksin; onunla konuş. |
 
 ---
 

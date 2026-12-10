@@ -1,6 +1,11 @@
 # Yakup — görev rehberi
 
-**Sıran:** #9 Isınma PR'ı → #1 CI ve health endpoint → #2 Domain testleri
+**Tur 1:** #9 Isınma PR'ı → #1 CI ve health → #2 Domain testleri  
+**Tur 2:** #22 API dokümanı → #15 Topluluk ayarları → #13 Görev filtreleri ve etiketler  
+**Tur 3:** #25 Paket güncellemeleri → #24 Frontend testleri
+
+**Claude ile çalışırken:** [`../ai-paket/yakup.md`](../ai-paket/yakup.md) dosyasını claude.ai'de yeni sohbete ekle. İçinde kurallar, mimari ve tüm görevlerinin tam metni var.
+
 **Alanın:** Git/GitHub otomasyonu ve backend testleri
 **Review eden ve merge eden:** Rumet
 
@@ -147,6 +152,21 @@ Jest (`describe`, `it`, `expect`, `toThrow`), birim test, sınır değer testi, 
 ### Kontrol
 - Bir value object neden "geçersiz" bir değerle oluşturulamıyor ve bu neden iyi bir şey?
 - `npm run test:cov` çıktısındaki % değerleri ne anlama geliyor?
+
+---
+
+## Tur 2 ve Tur 3 görevleri
+
+Tur 1'deki gibi her görevde aynı döngü: **oku → planla (issue'ya yorum olarak yaz) → küçük adımlarla uygula → Draft PR → review**.
+Ayrıntılar issue'larda ve AI paketinde.
+
+| Sıra | Issue | Sana not |
+|---|---|---|
+| 4 | [#22 API dokümanı](https://github.com/rumetsasmaz/CommunityHub/issues/22) | Bütün backend modüllerini gezeceksin; mimariyi oturtmanın en iyi yolu. Modül modül commit. |
+| 5 | [#15 Topluluk ayarları](https://github.com/rumetsasmaz/CommunityHub/issues/15) | İlk frontend işin. `create-community/page.tsx` formunu örnek al. |
+| 6 | [#13 Görev filtreleri ve etiketler](https://github.com/rumetsasmaz/CommunityHub/issues/13) | Orta zorlukta. #22'de yazdığın API dokümanı burada işine yarayacak. Dosya yükleme kısmını en sona bırak. |
+| 7 | [#25 Paket güncellemeleri](https://github.com/rumetsasmaz/CommunityHub/issues/25) | Senin kurduğun CI burada kalkanın olacak: her güncellemeden sonra yeşil kalmalı. |
+| 8 | [#24 Frontend testleri](https://github.com/rumetsasmaz/CommunityHub/issues/24) | #2'de backend testi yazmıştın; aynı fikir frontend'de. Yeni paketler için Rumet'in onayını al. |
 
 ---
 
