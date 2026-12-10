@@ -26,6 +26,15 @@ export class UserBanOrmEntity {
   @Column('timestamp', { nullable: true })
   banUntil: Date | null;
 
+  @Column('timestamp', { nullable: true })
+  liftedAt: Date | null;
+
+  @Column('varchar', { nullable: true })
+  liftedBy: string | null;
+
+  @Column('text', { nullable: true })
+  liftReason: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
