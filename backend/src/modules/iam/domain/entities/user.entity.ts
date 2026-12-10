@@ -10,8 +10,11 @@ import { RoleAssignedEvent } from '../events/role-assigned.event';
 interface UserProps {
   // Google ile giriş yapan kullanıcılarda dolu, e-posta/şifre ile kayıt olanlarda boş.
   googleId?: GoogleId;
-  // Sadece e-posta/şifre ile kayıt olanlarda dolu. Şifrenin kendisi değil, bcrypt hash'i.
-  passwordHash?: string;
+  // Şifrenin kendisi değil, bcrypt hash'i.
+  // string    → şifre var
+  // null      → şifre yok ya da açıkça kaldırıldı (bkz. linkGoogleAccount); kaydedilince sütun NULL olur
+  // undefined → bilinmiyor: kullanıcı hash okunmadan yüklendi (sütun select: false); kaydederken dokunulmaz
+  passwordHash?: string | null;
   email: string;
   displayName: DisplayName;
   avatarUrl?: string;
@@ -34,7 +37,7 @@ export class User extends BaseEntity {
     return this.props.googleId;
   }
 
-  get passwordHash(): string | undefined {
+  get passwordHash(): string | null | undefined {
     return this.props.passwordHash;
   }
 
@@ -168,7 +171,8 @@ export class User extends BaseEntity {
       id,
       {
         googleId: googleId ? GoogleId.create(googleId) : undefined,
-        passwordHash: passwordHash ?? undefined,
+        // Hash okunduysa (null ya da string) olduğu gibi; okunmadıysa undefined kalır.
+        passwordHash,
         email,
         displayName: DisplayName.create(displayName),
         avatarUrl,
@@ -184,7 +188,13 @@ export class User extends BaseEntity {
 
   /**
    * E-posta ile kayıtlı bir kullanıcı aynı e-postayla "Google ile giriş" yaparsa
-   * Google hesabını bu kullanıcıya bağlar (Google e-postaları doğrulanmış kabul edilir).
+   * Google hesabını bu kullanıcıya bağlar.
+   *
+   * Güvenlik: Kayıtta e-posta doğrulaması yok. Yani bu hesabı ve şifresini e-postanın gerçek
+   * sahibi değil, o e-postayı yazan herhangi biri açmış olabilir ("pre-account takeover").
+   * Google ise e-postanın sahibini doğrulamıştır. Bu yüzden bağlarken, kimin koyduğunu
+   * bilmediğimiz şifreyi iptal ediyoruz; hesaba artık sadece Google ile girilebilir.
+   * Kayıtta e-posta doğrulaması eklendiğinde bu kural yeniden değerlendirilmeli.
    */
   public linkGoogleAccount(googleId: string): void {
     if (this.props.googleId) {
@@ -195,6 +205,7 @@ export class User extends BaseEntity {
     }
 
     this.props.googleId = GoogleId.create(googleId);
+    this.props.passwordHash = null;
     this.touch();
   }
 

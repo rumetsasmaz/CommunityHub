@@ -8,9 +8,10 @@ export class UserMapper {
 
     ormEntity.id = user.id;
     ormEntity.googleId = user.googleId?.value ?? null;
-    // Hash sadece varsa yazılır. undefined bırakılırsa TypeORM save() bu sütuna dokunmaz;
-    // böylece passwordHash'i okunmadan yüklenmiş bir kullanıcıyı kaydetmek hash'i silmez.
-    if (user.passwordHash) {
+    // undefined (hash okunmadan yüklenmiş kullanıcı) → hiç yazılmaz; TypeORM save() sütuna
+    // dokunmaz, böylece var olan hash yanlışlıkla silinmez.
+    // null (şifre iptal edildi) → sütun NULL yapılır. string → yeni hash yazılır.
+    if (user.passwordHash !== undefined) {
       ormEntity.passwordHash = user.passwordHash;
     }
     ormEntity.email = user.email;

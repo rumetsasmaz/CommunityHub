@@ -167,7 +167,9 @@ describe('RegisterUserHandler (Google) — hesap bağlama', () => {
     expect(repo.update).toHaveBeenCalledTimes(1);
     expect(user.id).toBe(emailUser.id);
     expect(user.googleId?.value).toBe('google-123');
-    expect(user.hasPassword()).toBe(true);
+    // Kimin koyduğunu bilmediğimiz şifre iptal edildi; kaydedilen nesnede null.
+    expect(user.passwordHash).toBeNull();
+    expect(repo.update.mock.calls[0][0].passwordHash).toBeNull();
   });
 
   it('hiç kayıt yoksa yeni Google kullanıcısı oluşturur', async () => {

@@ -68,7 +68,21 @@ describe('User', () => {
       user.linkGoogleAccount('google-123');
 
       expect(user.googleId?.value).toBe('google-123');
-      expect(user.hasPassword()).toBe(true);
+    });
+
+    it('bağlarken doğrulanmamış şifreyi iptal eder (pre-account takeover)', () => {
+      // Saldırgan Ayşe'nin e-postasıyla şifreli hesap açmış olabilir;
+      // Ayşe Google ile girdiğinde saldırganın şifresi artık çalışmamalı.
+      const user = User.createWithEmail(
+        'ayse@ornek.com',
+        'Ayşe',
+        'saldirganin-hashi',
+      );
+
+      user.linkGoogleAccount('google-123');
+
+      expect(user.passwordHash).toBeNull();
+      expect(user.hasPassword()).toBe(false);
     });
 
     it('aynı Google kimliği tekrar bağlanırsa bir şey yapmaz', () => {
