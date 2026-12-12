@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -74,7 +75,7 @@ export function PostCard({ post, onLike, onDelete, onEdit }: PostCardProps) {
             </AvatarFallback>
           </Avatar>
           <div>
-            <p className="font-heading font-black text-sm">{post.author.name}</p>
+            <Link href={`/users/${post.author.id}`} className="font-heading font-black text-sm hover:underline">{post.author.name}</Link>
             <p className="text-xs font-bold text-gray-500">
               {post.createdAt ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true }) : "Just now"}
             </p>

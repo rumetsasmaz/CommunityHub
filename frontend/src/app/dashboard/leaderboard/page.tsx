@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useTasks } from "@/hooks/use-tasks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -115,7 +116,7 @@ export default function LeaderboardPage() {
                 </div>
               </div>
               <div className="w-full bg-white border-4 border-black p-6 rounded-t-base text-center shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] h-44 flex flex-col justify-center">
-                <p className="font-black text-lg uppercase truncate">{formatUserHandle(topThree[1].userId)}</p>
+                <p className="font-black text-lg uppercase truncate"><Link href={`/users/${topThree[1].userId}`} className="hover:underline">{formatUserHandle(topThree[1].userId)}</Link></p>
                 <p className="text-3xl font-black text-main mt-1" style={{ WebkitTextStroke: '1px black' }}>{formatPoints(topThree[1].totalPoints)}</p>
                 <div className="mt-4 inline-block px-3 py-1 bg-black text-white text-[10px] font-black rounded-full tracking-widest uppercase">{topThree[1].badgeCount} Skills</div>
               </div>
@@ -135,7 +136,7 @@ export default function LeaderboardPage() {
                 </Avatar>
               </div>
               <div className="w-full bg-main border-4 border-black p-8 rounded-t-base text-center shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] h-64 flex flex-col justify-center">
-                <p className="font-black text-2xl uppercase truncate tracking-tighter">{formatUserHandle(topThree[0].userId)}</p>
+                <p className="font-black text-2xl uppercase truncate tracking-tighter"><Link href={`/users/${topThree[0].userId}`} className="hover:underline">{formatUserHandle(topThree[0].userId)}</Link></p>
                 <p className="text-6xl font-black text-white mt-3" style={{ WebkitTextStroke: '2.5px black' }}>{formatPoints(topThree[0].totalPoints)}</p>
                 <div className="mt-4 inline-block px-5 py-2 bg-black text-white text-xs font-black rounded-full uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(255,255,255,0.3)]">{topThree[0].badgeCount} Skills</div>
               </div>
@@ -155,7 +156,7 @@ export default function LeaderboardPage() {
                 </div>
               </div>
               <div className="w-full bg-white border-4 border-black p-6 rounded-t-base text-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] h-36 flex flex-col justify-center">
-                <p className="font-black text-md uppercase truncate">{formatUserHandle(topThree[2].userId)}</p>
+                <p className="font-black text-md uppercase truncate"><Link href={`/users/${topThree[2].userId}`} className="hover:underline">{formatUserHandle(topThree[2].userId)}</Link></p>
                 <p className="text-2xl font-black text-main mt-1" style={{ WebkitTextStroke: '1px black' }}>{formatPoints(topThree[2].totalPoints)}</p>
                 <div className="mt-3 inline-block px-2 py-0.5 bg-black text-white text-[9px] font-black rounded-full tracking-widest uppercase">{topThree[2].badgeCount} Skills</div>
               </div>
@@ -197,7 +198,7 @@ export default function LeaderboardPage() {
                         <AvatarFallback className="bg-main font-black">U</AvatarFallback>
                       </Avatar>
                       <div>
-                        <p className="font-black text-sm uppercase leading-none mb-1">{formatUserHandle(entry.userId)}</p>
+                        <p className="font-black text-sm uppercase leading-none mb-1"><Link href={`/users/${entry.userId}`} className="hover:underline">{formatUserHandle(entry.userId)}</Link></p>
                         <p className="font-bold text-[10px] text-gray-400 uppercase tracking-widest">Mastered {entry.badgeCount} Skills</p>
                       </div>
                     </div>
