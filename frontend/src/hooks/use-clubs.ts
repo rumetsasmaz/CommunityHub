@@ -89,7 +89,7 @@ export function useClubs() {
 }
 
 // Tek kulüp: detay, üyeler, duyurular, başvuru ve onay
-export function useClub(clubId: string, isLeader = false) {
+export function useClub(clubId: string, currentUserId?: string) {
   const [club, setClub] = useState<Club | null>(null);
   const [members, setMembers] = useState<ClubMember[]>([]);
   const [announcements, setAnnouncements] = useState<ClubAnnouncement[]>([]);
@@ -117,6 +117,9 @@ export function useClub(clubId: string, isLeader = false) {
       setIsLoading(false);
     }
   }, [clubId]);
+
+  // Lider mi? Kulübün leaders listesinde bizim id'miz var mı?
+  const isLeader = !!currentUserId && !!club?.leaders.includes(currentUserId);
 
   // Bekleyen başvurular sadece lider için (backend clubs:manage istiyor)
   const fetchPending = useCallback(async () => {
@@ -159,6 +162,7 @@ export function useClub(clubId: string, isLeader = false) {
     members,
     announcements,
     pending,
+    isLeader,
     isLoading,
     error,
     apply,
