@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -34,8 +35,8 @@ export default function ClubDetailPage() {
   const [isPinned, setIsPinned] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
 
-  const messageOf = (err: any, fallback: string) =>
-    err?.response?.data?.message?.toString() || fallback;
+  const messageOf = (err: unknown, fallback: string) =>
+    (axios.isAxiosError(err) ? err.response?.data?.message?.toString() : undefined) || fallback;
 
   const handleApply = async () => {
     setActionError(null);

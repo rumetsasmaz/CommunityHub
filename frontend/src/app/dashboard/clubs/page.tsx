@@ -1,5 +1,6 @@
 "use client";
 
+import axios from "axios";
 import { useState } from "react";
 import Link from "next/link";
 import { useClubs, ClubVisibility } from "@/hooks/use-clubs";
@@ -35,8 +36,9 @@ export default function ClubsPage() {
       setName("");
       setDescription("");
       setShowForm(false);
-    } catch (err: any) {
-      setFormError(err?.response?.data?.message?.toString() || "Could not create club.");
+    } catch (err) {
+      const message = axios.isAxiosError(err) ? err.response?.data?.message?.toString() : undefined;
+      setFormError(message || "Could not create club.");
     } finally {
       setIsSaving(false);
     }

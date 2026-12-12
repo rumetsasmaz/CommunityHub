@@ -67,9 +67,9 @@ export function useClubs() {
       const response = await apiClient.get<Club[]>("/clubs");
       setClubs(response.data);
       setError(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to fetch clubs", err);
-      setError(err);
+      setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setIsLoading(false);
     }
@@ -110,9 +110,9 @@ export function useClub(clubId: string, currentUserId?: string) {
       setMembers(membersRes.data);
       setAnnouncements(announcementsRes.data);
       setError(null);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to fetch club", err);
-      setError(err);
+      setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       setIsLoading(false);
     }
