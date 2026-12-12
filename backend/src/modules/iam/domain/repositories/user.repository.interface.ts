@@ -6,6 +6,8 @@ export interface IUserRepository {
   findById(id: string): Promise<User | null>;
   findByGoogleId(googleId: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  /** Sadece giriş kontrolü için: passwordHash alanı da yüklenir. */
+  findByEmailWithPassword(email: string): Promise<User | null>;
   findAll(): Promise<User[]>;
   findByRole(role: string): Promise<User[]>;
 

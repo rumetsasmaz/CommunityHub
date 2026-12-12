@@ -32,6 +32,9 @@ import { UsersController } from './presentation/controllers/users.controller';
 import { ApiKeyGeneratorService } from './domain/services/api-key-generator.service';
 
 import { RegisterUserHandler } from './application/commands/register-user/register-user.handler';
+import { RegisterWithEmailHandler } from './application/commands/register-with-email/register-with-email.handler';
+import { LoginWithEmailHandler } from './application/commands/login-with-email/login-with-email.handler';
+import { AuthTokenService } from './application/services/auth-token.service';
 import { AssignRoleHandler } from './application/commands/assign-role/assign-role.handler';
 import { CreateApiKeyHandler } from './application/commands/create-api-key/create-api-key.handler';
 import { RevokeApiKeyHandler } from './application/commands/revoke-api-key/revoke-api-key.handler';
@@ -48,6 +51,8 @@ import { CommunitiesModule } from '../communities/communities.module';
 
 const CommandHandlers = [
   RegisterUserHandler,
+  RegisterWithEmailHandler,
+  LoginWithEmailHandler,
   AssignRoleHandler,
   CreateApiKeyHandler,
   RevokeApiKeyHandler,
@@ -114,6 +119,7 @@ const QueryHandlers = [
     ScopesGuard,
     ApiKeyThrottlerGuard,
     ApiKeyGeneratorService,
+    AuthTokenService,
     ...CommandHandlers,
     ...QueryHandlers,
   ],
