@@ -17,7 +17,7 @@ export default function ClubDetailPage() {
   const clubId = params.clubId;
 
   const { data: session } = useSession();
-  const currentUserId = (session?.user as any)?.id as string | undefined;
+  const currentUserId = session?.user?.id;
 
   const { club, members, announcements, pending, isLeader, isLoading, error, apply, approve, createAnnouncement } =
     useClub(clubId, currentUserId);
