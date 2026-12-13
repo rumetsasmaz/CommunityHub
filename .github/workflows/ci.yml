@@ -1,0 +1,52 @@
+# Her PR'da (ve main'e gelen her push'ta) backend ve frontend'i ayrı ayrı derleyip test eder.
+# Kırmızı ✗ = bir şey bozuk, merge etme.
+#
+# Şimdilik dışarıda bırakılanlar (ayrı issue olarak düzeltilecek):
+# - backend `npm run lint`: `--fix` ile dosyaları değiştiriyor ve mevcut kodda binlerce hata var.
+# - frontend `npm run lint`: ESLint 10 ile eslint-config-next içindeki eslint-plugin-react uyumsuz, ESLint çöküyor.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (build + test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
