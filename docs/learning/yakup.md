@@ -7,10 +7,10 @@ CommunityHub, toplulukları yönetmek için bir platform. Bir topluluk üyelerin
 <!-- Yakup: bunları kendi cümlelerinle doldur. Fikir için: monorepo, backend modülleri
      (iam, communities, clubs, meetings, tasks, notifications, activity-feed, security-moderation),
      domain / application / infrastructure / presentation katmanları, CQRS (command / query). -->
-1. 
-2. 
-3. 
+1. Backend modülleri 4 katmana ayrılmış: presentation istekleri alır, application işi yönetir, domain kuralları tutar, infrastructure veritabanıyla konuşur
+2. Push sadece branch'imi GitHub'a yüklüyor; değişikliğin main'e girmesi için PR açıp review beklemem gerekiyor
+3. Value object'ler (ör. TaskTitle) geçersiz bir değerle oluşturulamıyor; kural tek yerde olduğu için hatalı veri sisteme giremiyor
 
 ## Anlamadığım 1 şey
-<!-- Yakup: aklına takılan bir soruyu buraya yaz. -->
+Push ettikten sonra neden rebase yapmamalıyım, merge ile farkı ne?
 
