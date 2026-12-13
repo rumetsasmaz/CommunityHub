@@ -69,6 +69,13 @@ services:
       - /usr/src/app/node_modules
     networks:
       - communityhub-network
+    healthcheck:
+      # İmajda curl yok; Node 24'ün kendi fetch'i ile /api/health'e istek atar.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     restart: unless-stopped
 
   frontend:
