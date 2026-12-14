@@ -127,6 +127,31 @@ Kapatmak için terminalde `Ctrl+C`, sonra `docker compose down`.
 **Kontrol:** http://localhost:3000/api/reference açılıyorsa kurulum tamam. Açılmıyorsa terminaldeki son
 20 satırı kopyalayıp gruba yaz.
 
+### Örnek veri yükle (önerilir)
+
+Boş bir veritabanında ekranlar da boş görünür. Tek komutla hazır kullanıcılar, bir topluluk, bir kulüp, görevler,
+bir toplantı ve gönderiler oluştur. Backend açıkken, yeni bir terminalde:
+
+```powershell
+cd backend
+npm run seed
+```
+
+Bilgisayarında Node yoksa aynı şeyi container'ın içinden de yapabilirsin: `docker compose exec backend npm run seed`
+
+Sonra http://localhost:3001/login adresinden şu hesaplardan biriyle gir (şifre hepsinde `seed-sifre-123`):
+
+| E-posta | Kim | Ne görürsün |
+|---|---|---|
+| `ayse@seed.test` | Topluluk ve kulüp kurucusu | Onay bekleyen başvurular, toplantı oluşturma |
+| `mehmet@seed.test` | Onaylı üye, kulüp üyesi | Kendisine atanmış görev |
+| `zeynep@seed.test` | Onaylı üye, kulübe başvurmuş | Bekleyen kulüp başvurusu |
+| `can@seed.test` | Topluluğa başvurmuş, henüz onaylanmamış | Onay bekleme durumu |
+
+Betiği iki kez çalıştırmak güvenli: veri zaten varsa hiçbir şey yapmaz. Baştan kurmak için veritabanını sıfırla
+(`docker compose down -v`, **veritabanını siler**) ve tekrar çalıştır. Betik veriyi gerçek API üzerinden oluşturduğu
+için aynı zamanda API'nin baştan sona kullanım örneği: `backend/database/seeds/seed.mjs`.
+
 ## Haftalık ritim
 
 - **Pazartesi, 15 dk:** Herkes 3 şey söyler: ne yaptım, ne yapacağım, nerede takıldım.
