@@ -43,6 +43,7 @@ import { RegenerateApiKeySecretHandler } from './application/commands/regenerate
 import { UpdateProfileHandler } from './application/commands/update-profile/update-profile.handler';
 
 import { GetUserHandler } from './application/queries/get-user/get-user.handler';
+import { GetPublicProfileHandler } from './application/queries/get-public-profile/get-public-profile.handler';
 import { GetApiKeysHandler } from './application/queries/get-api-keys/get-api-keys.handler';
 import { GetApiKeyHandler } from './application/queries/get-api-key/get-api-key.handler';
 import { GetApiKeyUsageHandler } from './application/queries/get-api-key-usage/get-api-key-usage.handler';
@@ -62,6 +63,7 @@ const CommandHandlers = [
 ];
 const QueryHandlers = [
   GetUserHandler,
+  GetPublicProfileHandler,
   GetApiKeysHandler,
   GetApiKeyHandler,
   GetApiKeyUsageHandler,
