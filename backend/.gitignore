@@ -45,6 +45,7 @@ secrets/
 database/*
 !database/data-source.ts
 !database/migrations/
+!database/seeds/
 scripts/
 test/
 test-websocket.html
