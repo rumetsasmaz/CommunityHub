@@ -7,7 +7,7 @@ describe('HealthController', () => {
     const dataSource = { query: jest.fn().mockResolvedValue([{ '?column?': 1 }]) };
     const controller = new HealthController(dataSource as unknown as DataSource);
 
-    await expect(controller.check()).resolves.toEqual({ status: 'ok', db: 'up' });
+    await expect(controller.check()).resolves.toEqual({ status: 'tamam', db: 'up' });
     expect(dataSource.query).toHaveBeenCalledWith('SELECT 1');
   });
 
