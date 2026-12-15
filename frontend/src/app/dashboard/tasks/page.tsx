@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingState } from "@/components/ui/states";
 import { useTasks, Task, TaskStatus } from "@/hooks/use-tasks";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -243,9 +244,7 @@ export default function TasksPage() {
 
   const TaskList = ({ items, mode }: { items: Task[]; mode: 'mine' | 'explore' | 'created' }) => {
     if (isLoading) return (
-      <div className="bg-white border-4 border-black rounded-base shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden">
-        {[1, 2, 3].map(i => <Skeleton key={i} className="h-16 mx-4 my-3 rounded-base" />)}
-      </div>
+      <LoadingState />
     );
     if (items.length === 0) return (
       <div className="flex flex-col items-center justify-center py-16 bg-white border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-base">

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingState, ErrorState, EmptyState } from "@/components/ui/states";
 import { useCommunities } from "@/hooks/use-communities";
 import { TopNav } from "@/components/dashboard/top-nav";
 import { GlobalHeader } from "@/components/global-header";
@@ -77,21 +78,15 @@ export default function DiscoverPage() {
 
         {/* Content Area */}
         {isLoading ? (
-          <div className="py-20 flex justify-center">
-            <span className="loading loading-spinner loading-lg text-main"></span>
-          </div>
+          <LoadingState rows={4} />
         ) : error ? (
-          <div className="text-center py-20 bg-white rounded-base border-4 border-border shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-lg mx-auto">
-            <p className="font-bold text-xl text-red-600 mb-2">Failed to load directories.</p>
-            <p className="font-medium text-black/70">Please ensure the backend is running.</p>
-          </div>
+          <ErrorState className="max-w-lg mx-auto" message="Failed to load directories. Please ensure the backend is running." />
         ) : filteredCommunities.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-base border-4 border-border shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] max-w-lg mx-auto">
-            <h3 className="text-2xl font-black text-black mb-2">No communities found</h3>
-            <p className="text-black/70 font-medium">
-              {searchQuery ? "Try adjusting your search terms." : "The directory is currently empty."}
-            </p>
-          </div>
+          <EmptyState
+            className="max-w-lg mx-auto"
+            title="No communities found"
+            description={searchQuery ? "Try adjusting your search terms." : "The directory is currently empty."}
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredCommunities.map((community) => (
