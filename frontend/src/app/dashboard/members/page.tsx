@@ -151,7 +151,7 @@ export default function MembersPage() {
 
         <Tabs defaultValue="all" className="w-full">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-            <TabsList className="bg-transparent h-auto p-0 flex gap-4 flex-wrap border-none">
+            <TabsList className="bg-transparent !h-auto p-0 flex gap-4 flex-wrap border-none">
               <TabsTrigger 
                 value="all"
                 className="bg-white border-4 border-black px-6 py-2.5 font-black uppercase text-xs rounded-base data-[state=active]:bg-main shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] data-[state=active]:translate-x-0.5 data-[state=active]:translate-y-0.5 data-[state=active]:shadow-none transition-all"

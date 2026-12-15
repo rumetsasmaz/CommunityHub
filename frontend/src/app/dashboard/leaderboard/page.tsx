@@ -84,7 +84,7 @@ export default function LeaderboardPage() {
       
       {/* Page Header */}
       <div className="flex flex-col border-b-4 border-black pb-8">
-        <h1 className="text-5xl md:text-7xl font-black font-heading tracking-tighter text-white mb-2" style={{ WebkitTextStroke: '2px black' }}>
+        <h1 className="text-4xl sm:text-5xl md:text-7xl break-words font-black font-heading tracking-tighter text-white mb-2" style={{ WebkitTextStroke: '2px black' }}>
           LEADERBOARD
         </h1>
         <p className="font-bold text-gray-500 uppercase tracking-widest text-sm flex items-center gap-2">
