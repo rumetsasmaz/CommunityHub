@@ -1,4 +1,4 @@
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { CommandHandler, EventBus, ICommandHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { CreateTaskCommand } from './create-task.command';
 import { Task } from '../../../domain/entities/task.entity';
@@ -9,6 +9,7 @@ import type { IAssignmentHistoryRepository } from '../../../domain/repositories/
 import { ActivityLog } from '../../../domain/entities/activity-log.entity';
 import { AssignmentHistory } from '../../../domain/entities/assignment-history.entity';
 import { ActivityAction } from '../../../domain/enums/activity-action.enum';
+import { TaskAssignedEvent } from '../../../domain/events/task-assigned.event';
 
 @CommandHandler(CreateTaskCommand)
 export class CreateTaskHandler implements ICommandHandler<CreateTaskCommand> {
@@ -21,6 +22,7 @@ export class CreateTaskHandler implements ICommandHandler<CreateTaskCommand> {
     private readonly taskTagRepository: ITaskTagRepository,
     @Inject('IAssignmentHistoryRepository')
     private readonly assignmentHistoryRepository: IAssignmentHistoryRepository,
+    private readonly eventBus: EventBus,
   ) {}
 
   async execute(command: CreateTaskCommand): Promise<Task> {
@@ -66,6 +68,18 @@ export class CreateTaskHandler implements ICommandHandler<CreateTaskCommand> {
         assignedTo: command.assigneeId,
       });
       await this.assignmentHistoryRepository.save(history);
+
+      // Oluştururken atama da bir atamadır: sonradan atama (assign-task) ile aynı olayı yayınla,
+      // yoksa atanan kişiye bildirim gitmez.
+      this.eventBus.publish(
+        new TaskAssignedEvent(
+          savedTask.id,
+          savedTask.title.value,
+          command.assignerId,
+          command.assigneeId,
+          savedTask.dueDate,
+        ),
+      );
     }
 
     return savedTask;

@@ -33,9 +33,11 @@ export class UpdateMeetingHandler implements ICommandHandler<UpdateMeetingComman
     const updatedMeeting = await this.meetingRepository.update(meeting);
 
     // Publish domain events
-    const events = updatedMeeting.events;
+    // Olaylar kaydedilen kopyada değil orijinal nesnede: repository veritabanından yeniden
+    // oluşturulmuş (restore) bir nesne döndürür ve onun olay listesi boştur.
+    const events = meeting.events;
     events.forEach(event => this.eventBus.publish(event));
-    updatedMeeting.clearEvents();
+    meeting.clearEvents();
 
     return updatedMeeting;
   }
