@@ -5,8 +5,10 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Heart, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
+import { Flag, Heart, MoreHorizontal, Pencil, Trash2, X } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useSession } from "next-auth/react";
+import { ReportPostOverlay } from "./report-post-overlay";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,6 +40,10 @@ export function PostCard({ post, onLike, onDelete, onEdit }: PostCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(post.content);
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
+  const { data: session } = useSession();
+  // Kendi gönderini raporlamanın anlamı yok
+  const canReport = !!session?.user?.id && session.user.id !== post.author.id;
 
   return (
     <Card className={`relative p-4 mb-4 bg-white border-4 border-border shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all overflow-hidden ${isDeleting ? 'border-red-500' : 'hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)]'}`}>
@@ -106,10 +112,26 @@ export function PostCard({ post, onLike, onDelete, onEdit }: PostCardProps) {
               <Trash2 className="mr-2 h-4 w-4" />
               <span>Delete</span>
             </DropdownMenuItem>
+            {canReport && (
+              <DropdownMenuItem
+                className="font-bold cursor-pointer focus:bg-yellow-100 hover:bg-yellow-100"
+                onClick={() => setIsReporting(true)}
+              >
+                <Flag className="mr-2 h-4 w-4" />
+                <span>Report</span>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
+      {isReporting && (
+        <ReportPostOverlay
+          postId={post.id}
+          authorId={post.author.id}
+          onClose={() => setIsReporting(false)}
+        />
+      )}
       {isEditing ? (
         <div className="mb-4 animate-in fade-in">
           <textarea

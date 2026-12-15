@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiClient } from "@/lib/api-client";
 import { Loader2 } from "lucide-react";
+import { goToLogin } from "@/lib/auth-redirect";
 
 export default function CreateCommunityPage() {
   const { data: session, status } = useSession();
@@ -26,9 +27,7 @@ export default function CreateCommunityPage() {
   // Redirect if not authenticated
   useEffect(() => {
     if (status === "unauthenticated") {
-      window.location.href = process.env.NEXT_PUBLIC_BACKEND_URL 
-        ? `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/google` 
-        : "http://localhost:3000/auth/google";
+      goToLogin("/create-community");
     }
   }, [status]);
 

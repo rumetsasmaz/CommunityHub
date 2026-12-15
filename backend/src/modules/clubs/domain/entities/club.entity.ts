@@ -11,6 +11,8 @@ interface ClubProps {
   logoUrl?: string;
   visibility: ClubVisibility;
   leaders: string[];
+  // Kulübü kuran kullanıcı. Liderlik devredilse de değişmez (veritabanında createdByUserId).
+  createdBy: string;
   manifesto?: ClubManifesto;
   slackUrl?: string;
   discordUrl?: string;
@@ -50,6 +52,10 @@ export class Club extends BaseEntity {
 
   get leaders(): string[] {
     return [...this.props.leaders];
+  }
+
+  get createdBy(): string {
+    return this.props.createdBy;
   }
 
   get manifesto(): ClubManifesto | undefined {
@@ -94,6 +100,7 @@ export class Club extends BaseEntity {
       logoUrl: props.logoUrl,
       visibility: props.visibility || ClubVisibility.PUBLIC,
       leaders: [props.leaderId],
+      createdBy: props.leaderId,
       manifesto: props.manifesto ? ClubManifesto.create(props.manifesto) : undefined,
       slackUrl: props.slackUrl,
       discordUrl: props.discordUrl,

@@ -19,6 +19,17 @@ export class RegisterUserHandler implements ICommandHandler<RegisterUserCommand>
       return existingUser;
     }
 
+    // Aynı e-postayla daha önce e-posta/şifre ile kayıt olunmuşsa yeni kullanıcı açmak
+    // UNIQUE(email) hatasına düşer. Bunun yerine Google hesabını var olan kullanıcıya bağlıyoruz.
+    // Google, e-posta adresini doğrulamış olarak verdiği için bu bağlama güvenli kabul edilir.
+    const userWithSameEmail = await this.userRepository.findByEmail(
+      command.email.toLowerCase().trim(),
+    );
+    if (userWithSameEmail) {
+      userWithSameEmail.linkGoogleAccount(command.googleId);
+      return this.userRepository.update(userWithSameEmail);
+    }
+
     const user = User.create(
       command.googleId,
       command.email,

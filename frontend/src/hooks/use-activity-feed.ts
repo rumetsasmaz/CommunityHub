@@ -2,10 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api-client";
+import { Paginated } from "@/lib/pagination";
 import { useTenantContext } from "@/components/providers/tenant-provider";
 import { useSession } from "next-auth/react";
 
 import { useUserProfile } from "@/hooks/use-user-profile";
+
+const FEED_PAGE_SIZE = 10;
 
 export interface Post {
   id: string;
@@ -28,16 +31,24 @@ export function useActivityFeed() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
+  // Sayfalama: ilk sayfa listeyi yeniler, sonraki sayfalar ("Load more") sona eklenir
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const currentUserId = profile?.id || session?.user?.id;
 
-  const fetchFeed = useCallback(async () => {
+  const fetchFeed = useCallback(async (pageToLoad: number = 1) => {
     // Stop if tenant isn't ready or user isn't auth'd to prevent useless requests
     if (!tenantId) return;
 
+    const append = pageToLoad > 1;
     try {
-      setIsLoading(true);
-      const response = await apiClient.get<any>("/activity-feed/posts");
-      const feedItems = response.data?.items || [];
+      if (append) setIsLoadingMore(true);
+      else setIsLoading(true);
+      const response = await apiClient.get<Paginated<any>>("/activity-feed/posts", {
+        params: { page: pageToLoad, limit: FEED_PAGE_SIZE },
+      });
+      const feedItems = response.data?.data || [];
       
       const mappedPosts: Post[] = feedItems.map((item: any) => {
         const isMe = currentUserId === item.authorId;
@@ -48,7 +59,7 @@ export function useActivityFeed() {
           author: {
             id: item.authorId,
             name: isMe ? (profile?.displayName || session?.user?.name || "Me") : "Community Member",
-            image: isMe ? (profile?.avatarUrl || session?.user?.image) : undefined,
+            image: isMe ? (profile?.avatarUrl || session?.user?.image || undefined) : undefined,
           },
           likesCount: item.likesCount || 0,
           commentsCount: item.commentsCount || 0,
@@ -56,13 +67,21 @@ export function useActivityFeed() {
         };
       });
 
-      setPosts(mappedPosts);
+      setPosts((prev) => {
+        if (!append) return mappedPosts;
+        // Arada yeni gönderi eklendiyse sayfalar kayar; aynı gönderiyi iki kez gösterme
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...mappedPosts.filter((p) => !seen.has(p.id))];
+      });
+      setPage(pageToLoad);
+      setHasMore(response.data?.meta?.hasNext ?? false);
       setError(null);
     } catch (err: any) {
       console.error("Failed to fetch activity feed:", err);
       setError(err);
     } finally {
       setIsLoading(false);
+      setIsLoadingMore(false);
     }
     // We only want to re-instantiate if userId or tenantId changes. 
     // Profile/Session details for display name/image don't need fetchFeed to re-trigger if they change independently.
@@ -149,14 +168,24 @@ export function useActivityFeed() {
   useEffect(() => {
     if (tenantId && currentUserId) {
       fetchFeed();
+    } else if (!tenantId) {
+      // Topluluk seçili değilse yüklenecek bir şey yok; "yükleniyor"da takılı kalma
+      setIsLoading(false);
     }
   }, [tenantId, currentUserId]); // fetchFeed removed from here to prevent loops
+
+  const loadMore = () => {
+    if (hasMore && !isLoadingMore) fetchFeed(page + 1);
+  };
 
   return {
     posts,
     isLoading,
     error,
-    refetch: fetchFeed,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    refetch: () => fetchFeed(1),
     createPost,
     toggleLike,
     deletePost,
