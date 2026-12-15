@@ -38,7 +38,7 @@ import { GetAllClubsQuery } from 'src/modules/clubs/application/queries/get-all-
 import { GetClubMembersQuery } from 'src/modules/clubs/application/queries/get-club-members/get-club-members.query';
 import { GetClubAnnouncementsQuery } from 'src/modules/clubs/application/queries/get-club-announcements/get-club-announcements.query';
 import { GetPendingApplicationsQuery } from 'src/modules/clubs/application/queries/get-pending-applications/get-pending-applications.query';
-import { ClubMapper } from 'src/modules/clubs/infrastructure/persistence/typeorm/mappers/club.mapper';
+import { Club } from 'src/modules/clubs/domain/entities/club.entity';
 import { ClubMemberMapper } from 'src/modules/clubs/infrastructure/persistence/typeorm/mappers/club-member.mapper';
 import { ClubAnnouncementMapper } from 'src/modules/clubs/infrastructure/persistence/typeorm/mappers/club-announcement.mapper';
 
@@ -231,8 +231,12 @@ export class ClubsController {
     );
   }
 
-  private mapClubToDto(club: any): ClubResponseDto {
-    const clubEntity = ClubMapper.toDomain(club);
+  /**
+   * Query handler'ları zaten domain nesnesi (Club) döndürüyor; burada sadece DTO'ya çeviriyoruz.
+   * Eskiden nesne bir kez daha ClubMapper.toDomain'den geçiriliyordu: ClubName.create bir
+   * value object'e trim() çağırınca GET /clubs ve GET /clubs/:id 500 veriyordu.
+   */
+  private mapClubToDto(clubEntity: Club): ClubResponseDto {
     return {
       id: clubEntity.id,
       name: clubEntity.name.toString(),

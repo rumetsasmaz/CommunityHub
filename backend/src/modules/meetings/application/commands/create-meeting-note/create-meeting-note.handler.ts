@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
+import { Inject, NotFoundException } from '@nestjs/common';
 import { CreateMeetingNoteCommand } from './create-meeting-note.command';
 import { MeetingNote } from '../../../domain/entities/meeting-note.entity';
 import type { IMeetingNoteRepository } from '../../../domain/repositories/meeting-note.repository.interface';
@@ -15,19 +15,19 @@ export class CreateMeetingNoteHandler implements ICommandHandler<CreateMeetingNo
   ) {}
 
   async execute(command: CreateMeetingNoteCommand): Promise<MeetingNote> {
-    const { meetingId, creatorId, content, isActionItem } = command;
+    const { meetingId, creatorId, title, content, noteType } = command;
 
     // Verify meeting exists
     const meeting = await this.meetingRepository.findById(meetingId);
     if (!meeting) {
-      throw new Error('Meeting not found');
+      throw new NotFoundException('Meeting not found');
     }
 
-    // Create meeting note
-    const noteType = isActionItem ? 'action_item' : 'note';
+    // Başlık ve tür istekten gelir. Eskiden başlık '' yazılıyordu (domain reddediyor → her
+    // istek 500) ve tür sadece 'action_item' / 'note' olabiliyordu ('decision' kayboluyordu).
     const meetingNote = MeetingNote.create({
       meetingId,
-      title: '',
+      title,
       content,
       noteType,
       createdBy: creatorId,
