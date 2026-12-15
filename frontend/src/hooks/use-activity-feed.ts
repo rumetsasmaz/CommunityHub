@@ -149,6 +149,9 @@ export function useActivityFeed() {
   useEffect(() => {
     if (tenantId && currentUserId) {
       fetchFeed();
+    } else if (!tenantId) {
+      // Topluluk seçili değilse yüklenecek bir şey yok; "yükleniyor"da takılı kalma
+      setIsLoading(false);
     }
   }, [tenantId, currentUserId]); // fetchFeed removed from here to prevent loops
 

@@ -4,6 +4,7 @@ import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY } from 'src/shared/decorators/public.decorator';
 
+type Request = { headers?: Record<string, string | undefined> };
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -11,17 +12,27 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
 
     if (isPublic) {
-      return true; 
+      // Herkese açık route'ta giriş şart değil, ama token geldiyse kullanıcıyı tanı
+      // (ör. GET /communities "üyesi misin" bilgisini doldurabilsin). Geçersiz ya da
+      // süresi dolmuş token hata değil: istek anonim olarak devam eder.
+      const request = context.switchToHttp().getRequest<Request>();
+      if (request.headers?.authorization) {
+        try {
+          await (super.canActivate(context) as Promise<boolean>);
+        } catch {
+          // anonim devam
+        }
+      }
+      return true;
     }
 
-  
-    return super.canActivate(context);
+    return (await super.canActivate(context)) as boolean;
   }
 }
