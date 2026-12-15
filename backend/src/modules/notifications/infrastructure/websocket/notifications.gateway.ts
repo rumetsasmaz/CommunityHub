@@ -23,6 +23,7 @@ import {
   NotificationType,
 } from '../../domain/enums';
 import { TENANT_CONTEXT_KEY, type TenantContext } from 'src/shared/context/tenant-context';
+import { corsOrigin } from '../../../../shared/config/cors';
 
 /**
  * WebSocket Gateway for real-time notifications
@@ -31,9 +32,7 @@ import { TENANT_CONTEXT_KEY, type TenantContext } from 'src/shared/context/tenan
 @WebSocketGateway({
   namespace: '/notifications',
   cors: {
-    origin: process.env.NODE_ENV === 'production'
-      ? process.env.FRONTEND_URL
-      : true, // Allow all origins in development (including file://)
+    origin: corsOrigin, // HTTP ile aynı izinli adres listesi (shared/config/cors.ts)
     credentials: true,
   },
 })

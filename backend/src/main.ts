@@ -1,5 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { corsOrigin } from './shared/config/cors';
 import { WsAuthAdapter } from './modules/notifications/infrastructure/websocket/ws-auth.adapter';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -12,9 +13,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
 
   app.enableCors({
-    origin: process.env.NODE_ENV === 'production'
-      ? process.env.FRONTEND_URL
-      : true,
+    origin: corsOrigin,
     credentials: true,
   });
 

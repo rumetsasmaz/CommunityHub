@@ -54,11 +54,27 @@ export class CommunitiesController {
   @Get()
   @Public()
   @TenantOptional()
-  async getCommunities(): Promise<CommunityResponseDto[]> {
-    const communities = await this.queryBus.execute(
+  async getCommunities(
+    @CurrentUser('id') userId?: string,
+  ): Promise<CommunityResponseDto[]> {
+    const communities: Community[] = await this.queryBus.execute(
       new GetAllCommunitiesQuery(),
     );
-    return communities.map((community: Community) => this.mapCommunityToDto(community));
+
+    // Giriş yapmış kullanıcı için hangi topluluklarda aktif üye olduğunu işaretle.
+    // Frontend (sol menü, dashboard, topluluk kartları) bu alana güveniyor.
+    const memberOf = new Set<string>();
+    if (userId) {
+      const memberships = await this.memberRepository.findByUserId(userId);
+      memberships
+        .filter((m) => m.status === 'ACTIVE')
+        .forEach((m) => memberOf.add(m.communityId));
+    }
+
+    return communities.map((community) => ({
+      ...this.mapCommunityToDto(community),
+      ...(userId ? { isMember: memberOf.has(community.id) } : {}),
+    }));
   }
 
   @Post()

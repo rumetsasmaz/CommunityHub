@@ -9,6 +9,8 @@ export class CommunityResponseDto {
   logoUrl?: string;
   websiteUrl?: string;
   tenantId?: string;
+  /** Sadece giriş yapmış kullanıcıya: bu toplulukta aktif üye mi? */
+  isMember?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
