@@ -35,7 +35,10 @@ import { AddParticipantDto } from '../../application/dto/add-participant.dto';
 import { MeetingResponseDto } from '../../application/dto/meeting-response.dto';
 import { SubmitRsvpDto } from '../../application/dto/submit-rsvp.dto';
 import { CreateAgendaItemDto } from '../../application/dto/create-agenda-item.dto';
-import { CreateMeetingNoteDto } from '../../application/dto/create-meeting-note.dto';
+import {
+  CreateMeetingNoteDto,
+  UpdateMeetingNoteDto,
+} from '../../application/dto/create-meeting-note.dto';
 import { AttachResourceDto } from '../../application/dto/attach-resource.dto';
 import { ConvertNoteToTaskDto } from '../../application/dto/convert-note-to-task.dto';
 
@@ -337,8 +340,9 @@ export class MeetingsController {
     const command = new CreateMeetingNoteCommand(
       meetingId,
       currentUser.userId,
+      dto.title,
       dto.content,
-      dto.noteType === 'action_item',
+      dto.noteType,
     );
 
     return await this.commandBus.execute(command);
@@ -357,15 +361,15 @@ export class MeetingsController {
   @Put('notes/:noteId')
   async updateMeetingNote(
     @Param('noteId') noteId: string,
-    @Body() dto: Partial<CreateMeetingNoteDto>,
+    // Partial<...> çalışma anında yok olur ve gövde doğrulanmazdı; gerçek bir DTO sınıfı gerekiyor
+    @Body() dto: UpdateMeetingNoteDto,
     @CurrentUser() currentUser: any,
   ) {
-    const command = new UpdateMeetingNoteCommand(
-      noteId,
-      currentUser.userId,
-      dto.content,
-      dto.noteType ? dto.noteType === 'action_item' : undefined,
-    );
+    const command = new UpdateMeetingNoteCommand(noteId, currentUser.userId, {
+      title: dto.title,
+      content: dto.content,
+      noteType: dto.noteType,
+    });
 
     return await this.commandBus.execute(command);
   }

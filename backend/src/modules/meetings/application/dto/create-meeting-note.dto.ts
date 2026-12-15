@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty, IsEnum, MaxLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, IsIn, MaxLength } from 'class-validator';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 
 export type NoteType = 'note' | 'decision' | 'action_item';
 
@@ -27,6 +27,10 @@ export class CreateMeetingNoteDto {
     enum: ['note', 'decision', 'action_item'],
     example: 'action_item',
   })
-  @IsEnum(['note', 'decision', 'action_item'])
+  // IsEnum düz dizide hata mesajını boş liste ile yazıyor; IsIn izin verilen değerleri sayar
+  @IsIn(['note', 'decision', 'action_item'])
   noteType: NoteType;
 }
+
+/** PUT /meetings/notes/:noteId: aynı kurallar, tüm alanlar isteğe bağlı. */
+export class UpdateMeetingNoteDto extends PartialType(CreateMeetingNoteDto) {}

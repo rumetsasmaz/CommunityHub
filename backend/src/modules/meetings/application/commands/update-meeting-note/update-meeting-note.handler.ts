@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Inject } from '@nestjs/common';
+import { ForbiddenException, Inject, NotFoundException } from '@nestjs/common';
 import { UpdateMeetingNoteCommand } from './update-meeting-note.command';
 import { MeetingNote } from '../../../domain/entities/meeting-note.entity';
 import type { IMeetingNoteRepository } from '../../../domain/repositories/meeting-note.repository.interface';
@@ -12,25 +12,21 @@ export class UpdateMeetingNoteHandler implements ICommandHandler<UpdateMeetingNo
   ) {}
 
   async execute(command: UpdateMeetingNoteCommand): Promise<MeetingNote> {
-    const { noteId, userId, content } = command;
+    const { noteId, userId, changes } = command;
 
     // Find meeting note
     const meetingNote = await this.meetingNoteRepository.findById(noteId);
     if (!meetingNote) {
-      throw new Error('Meeting note not found');
+      throw new NotFoundException('Meeting note not found');
     }
 
     // Only creator can update the note
     if (meetingNote.createdBy !== userId) {
-      throw new Error('Only the note creator can update this note');
+      throw new ForbiddenException('Only the note creator can update this note');
     }
 
-    // Update note
-    if (content !== undefined) {
-      meetingNote.update({
-        content,
-      });
-    }
+    // Gelen alanları güncelle (eskiden sadece içerik güncelleniyordu; başlık ve tür yok sayılıyordu)
+    meetingNote.update(changes);
 
     // Save updated note
     const savedNote = await this.meetingNoteRepository.save(meetingNote);
