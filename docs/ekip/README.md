@@ -148,6 +148,16 @@ Sonra http://localhost:3001/login adresinden şu hesaplardan biriyle gir (şifre
 | `zeynep@seed.test` | Onaylı üye, kulübe başvurmuş | Bekleyen kulüp başvurusu |
 | `can@seed.test` | Topluluğa başvurmuş, henüz onaylanmamış | Onay bekleme durumu |
 
+**Moderasyon panelini denemek için** (`/dashboard/moderation`) bir hesabın global rolü `ADMIN` ya da `SUPER_ADMIN`
+olmalı. Bu rolü veren bir ekran yok (bilerek: kimse kendine yetki veremesin). Yerelde Ayşe'yi süper admin yapmak için:
+
+```powershell
+docker compose exec postgres psql -U postgres -d communityhub_ekip -c "update users set roles = 'GUEST,FOUNDER,SUPER_ADMIN' where email = 'ayse@seed.test';"
+```
+
+`-d` kısmına kendi `.env` dosyandaki `DB_DATABASE` değerini yaz. Rol her istekte veritabanından okunduğu için yeniden
+giriş gerekmez; sayfayı yenilemen yeterli. `ADMIN` raporları görüp çözebilir, ban koyup kaldırmak `SUPER_ADMIN` ister.
+
 Betiği iki kez çalıştırmak güvenli: veri zaten varsa hiçbir şey yapmaz. Baştan kurmak için veritabanını sıfırla
 (`docker compose down -v`, **veritabanını siler**) ve tekrar çalıştır. Betik veriyi gerçek API üzerinden oluşturduğu
 için aynı zamanda API'nin baştan sona kullanım örneği: `backend/database/seeds/seed.mjs`.
