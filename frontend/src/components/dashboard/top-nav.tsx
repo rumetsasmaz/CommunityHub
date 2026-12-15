@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Bell, Menu } from "lucide-react";
+import { Search, Bell, Menu, X } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -25,22 +26,39 @@ const NAV_LINKS = [
   { href: "/dashboard/members", label: "Members" },
 ];
 
+// "/dashboard" sadece kendi sayfasında seçili görünsün; diğer linkler alt sayfalarında da.
+function useIsLinkActive() {
+  const pathname = usePathname();
+  return (href: string) =>
+    href === "/dashboard"
+      ? pathname === href
+      : pathname === href || !!pathname?.startsWith(`${href}/`);
+}
+
 export function TopNav() {
+  const isLinkActive = useIsLinkActive();
   const pathname = usePathname();
   const { data: session } = useSession();
   const { community } = useCurrentCommunity();
   const { profile } = useUserProfile();
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Sayfa değişince mobil menüyü kapat.
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const displayName = profile?.displayName || session?.user?.name || "User";
   const avatarUrl = profile?.avatarUrl || session?.user?.image || "";
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background border-b-4 border-border px-6 py-4">
+    <header className="sticky top-0 z-50 w-full bg-background border-b-4 border-border px-4 md:px-6 py-4">
       <div className="flex items-center justify-between w-full max-w-[1400px] mx-auto">
         
         {/* Left: Logo & Community Switcher */}
         <div className="flex items-center gap-2">
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link href="/dashboard" aria-label="CommunityHub home" className="flex items-center gap-2">
             <div className="w-8 h-8 bg-main rounded-base border-2 border-border flex items-center justify-center font-heading font-black text-xl shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
               C
             </div>
@@ -51,14 +69,15 @@ export function TopNav() {
         </div>
 
         {/* Center: Main Navigation Tabs */}
-        <nav className="hidden md:flex flex-1 justify-center">
-          <ul className="flex flex-row gap-8 font-medium">
+        <nav aria-label="Main" className="hidden md:flex flex-1 min-w-0 justify-center">
+          <ul className="flex flex-row gap-1 lg:gap-3 xl:gap-8 font-medium">
             {NAV_LINKS.map((link) => {
-              const isActive = pathname === link.href || pathname?.startsWith(`${link.href}/`);
+              const isActive = isLinkActive(link.href);
               return (
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={`text-black font-semibold tracking-tight transition-colors hover:bg-main hover:text-black hover:border-border hover:border-2 hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] px-3 py-2 rounded-base ${
                       isActive
                         ? "bg-main border-2 border-border shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
@@ -74,24 +93,25 @@ export function TopNav() {
         </nav>
 
         {/* Right: Search, Notifications, Profile */}
-        <div className="flex items-center gap-4">
-          <div className="hidden lg:flex relative">
+        <div className="flex items-center gap-2 md:gap-4">
+          <div className="hidden xl:flex relative">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               type="search"
               placeholder="Search..."
+              aria-label="Search"
               className="w-48 xl:w-64 rounded-full bg-muted pl-9 text-sm focus-visible:ring-1"
             />
           </div>
           
-          <button className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
+          <button aria-label="Notifications" className="relative p-2 text-muted-foreground hover:text-foreground transition-colors">
             <Bell className="h-5 w-5" />
             {/* Notification Badge Mock */}
             <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-600 border-2 border-background"></span>
           </button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger className="focus-visible:outline-none">
+            <DropdownMenuTrigger aria-label="Account menu" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black">
               <Avatar className="h-10 w-10 border-2 border-border shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer hover:translate-y-0.5 hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] transition-all">
                 <AvatarImage src={avatarUrl} alt={displayName} />
                 <AvatarFallback className="bg-main text-black font-bold">
@@ -138,12 +158,55 @@ export function TopNav() {
           </DropdownMenu>
 
           {/* Mobile Menu Toggle */}
-          <button className="md:hidden p-2 text-muted-foreground">
-            <Menu className="h-6 w-6" />
+          <button
+            type="button"
+            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className="md:hidden p-2 text-black"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
-        
+
       </div>
+
+      {/* Mobil menü: sayfa linkleri + topluluk menüsünü açma butonu */}
+      {mobileMenuOpen && (
+        <nav id="mobile-nav" aria-label="Main" className="md:hidden mt-4 border-t-2 border-border pt-4">
+          <ul className="flex flex-col gap-2">
+            {NAV_LINKS.map((link) => {
+              const isActive = isLinkActive(link.href);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`block px-3 py-2 rounded-base font-semibold border-2 ${
+                      isActive ? "bg-main border-border" : "border-transparent"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              );
+            })}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  window.dispatchEvent(new Event("sidebar:toggle"));
+                }}
+                className="w-full text-left px-3 py-2 rounded-base font-semibold border-2 border-border bg-white"
+              >
+                My communities
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   );
 }
