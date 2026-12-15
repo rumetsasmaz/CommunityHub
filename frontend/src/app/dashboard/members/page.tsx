@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/states";
 import { useCurrentCommunity, CommunityMember } from "@/hooks/use-current-community";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -293,16 +294,4 @@ const MemberCard = memo(function MemberCard({
   );
 });
 
-const EmptyState = memo(function EmptyState({ icon, title, description }: { icon: React.ReactNode; title: string, description: string }) {
-  return (
-    <div className="col-span-full py-20 bg-white border-4 border-black border-dashed rounded-base flex flex-col items-center justify-center text-center px-10">
-      <div className="bg-main/20 border-2 border-black p-6 rounded-full mb-6">
-        {icon}
-      </div>
-      <h3 className="text-3xl font-black uppercase italic italic">{title}</h3>
-      <p className="font-bold text-gray-400 text-sm mt-2 max-w-sm uppercase leading-relaxed tracking-wider">
-        {description}
-      </p>
-    </div>
-  );
-});
+

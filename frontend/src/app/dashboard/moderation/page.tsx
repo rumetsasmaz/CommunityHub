@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingState, EmptyState } from "@/components/ui/states";
 import { useState } from "react";
 import { formatDistanceToNow, format } from "date-fns";
 import { ShieldAlert } from "lucide-react";
@@ -321,9 +322,9 @@ export default function ModerationPage() {
           </select>
 
           {mod.isLoading ? (
-            <p className="text-muted-foreground">Loading reports...</p>
+            <LoadingState />
           ) : mod.reports.length === 0 ? (
-            <p className="text-muted-foreground">No reports here.</p>
+            <EmptyState title="No reports here." />
           ) : (
             mod.reports.map((report) => (
               <ReportCard
@@ -342,9 +343,9 @@ export default function ModerationPage() {
 
         <TabsContent value="bans" className="flex flex-col gap-4">
           {mod.isLoading ? (
-            <p className="text-muted-foreground">Loading bans...</p>
+            <LoadingState />
           ) : mod.bans.length === 0 ? (
-            <p className="text-muted-foreground">No active bans.</p>
+            <EmptyState title="No active bans." />
           ) : (
             mod.bans.map((ban) => (
               <BanRow
