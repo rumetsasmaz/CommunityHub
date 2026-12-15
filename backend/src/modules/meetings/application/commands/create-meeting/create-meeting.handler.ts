@@ -32,9 +32,11 @@ export class CreateMeetingHandler implements ICommandHandler<CreateMeetingComman
     const savedMeeting = await this.meetingRepository.save(meeting);
 
     // Publish domain events
-    const events = savedMeeting.events;
+    // Olaylar kaydedilen kopyada değil orijinal nesnede: repository veritabanından yeniden
+    // oluşturulmuş (restore) bir nesne döndürür ve onun olay listesi boştur.
+    const events = meeting.events;
     events.forEach(event => this.eventBus.publish(event));
-    savedMeeting.clearEvents();
+    meeting.clearEvents();
 
     return savedMeeting;
   }
