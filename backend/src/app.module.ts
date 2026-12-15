@@ -17,6 +17,7 @@ import { SecurityModerationModule } from './modules/security-moderation/security
 import { MultiTenantModule } from './shared/multi-tenant/multi-tenant.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { HealthController } from './health/health.controller';
 import { DataSource } from 'typeorm';
 
 @Module({
@@ -101,7 +102,7 @@ import { DataSource } from 'typeorm';
     ActivityFeedModule,
     SecurityModerationModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}

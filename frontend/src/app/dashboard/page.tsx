@@ -11,9 +11,9 @@ import { useCommunities } from "@/hooks/use-communities";
 import { useTenantContext } from "@/components/providers/tenant-provider";
 import { useSession } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
-export default function DashboardPage() {
+function DashboardContent() {
   const { data: session } = useSession();
   const { communities, isLoading: communitiesLoading } = useCommunities();
   const { tenantId: currentTenantId, setTenantId } = useTenantContext();
@@ -117,5 +117,15 @@ export default function DashboardPage() {
       </div>
       
     </div>
+  );
+}
+
+// useSearchParams() kullanan bir sayfa build sırasında Suspense içinde olmalı,
+// yoksa Next.js statik ön-render aşamasında hata verir.
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <DashboardContent />
+    </Suspense>
   );
 }
