@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useMeetings, Meeting, AgendaItem, MeetingNote } from "@/hooks/use-meetings";
+import { useRouter } from "next/navigation";
+import { useMeetings, Meeting } from "@/hooks/use-meetings";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSession } from "next-auth/react";
@@ -268,303 +269,6 @@ function CreateMeetingModal({ onClose, onSubmit, defaultDate }: CreateMeetingMod
   );
 }
 
-// ── Meeting Detail Panel ─────────────────────────────────────────────────────
-
-interface MeetingDetailPanelProps {
-  meeting: Meeting | null;
-  onClose: () => void;
-  currentUserId?: string;
-  hooks: ReturnType<typeof useMeetings>;
-}
-
-function MeetingDetailPanel({ meeting, onClose, currentUserId, hooks }: MeetingDetailPanelProps) {
-  const [activeTab, setActiveTab] = useState<'info' | 'agenda' | 'notes'>('info');
-  const [agendaItems, setAgendaItems] = useState<AgendaItem[]>([]);
-  const [notes, setNotes] = useState<MeetingNote[]>([]);
-  const [loadingData, setLoadingData] = useState(false);
-  const [newAgendaTitle, setNewAgendaTitle] = useState('');
-  const [newNoteContent, setNewNoteContent] = useState('');
-  const [isActionItem, setIsActionItem] = useState(false);
-  const [rsvpStatus, setRsvpStatus] = useState<string | null>(null);
-
-  const isOrganizer = meeting?.organizerId === currentUserId;
-  const startDate = meeting ? parseISO(meeting.startTime) : null;
-  const endDate = startDate && meeting ? addMinutes(startDate, meeting.duration || 60) : null;
-  const isUpcoming = startDate ? !isPast(startDate) : false;
-  const isLive = meeting?.status === 'IN_PROGRESS';
-
-  const loadTabData = async (tab: 'agenda' | 'notes') => {
-    if (!meeting) return;
-    setLoadingData(true);
-    try {
-      if (tab === 'agenda') {
-        const items = await hooks.getAgendaItems(meeting.id);
-        setAgendaItems(items);
-      } else {
-        const n = await hooks.getMeetingNotes(meeting.id);
-        setNotes(n);
-      }
-    } finally {
-      setLoadingData(false);
-    }
-  };
-
-  const handleTabChange = (tab: 'info' | 'agenda' | 'notes') => {
-    setActiveTab(tab);
-    if (tab !== 'info') loadTabData(tab);
-  };
-
-  const handleAddAgenda = async () => {
-    if (!meeting || !newAgendaTitle.trim()) return;
-    const item = await hooks.addAgendaItem(meeting.id, { title: newAgendaTitle.trim() });
-    setAgendaItems(prev => [...prev, item]);
-    setNewAgendaTitle('');
-  };
-
-  const handleAddNote = async () => {
-    if (!meeting || !newNoteContent.trim()) return;
-    const note = await hooks.addMeetingNote(meeting.id, newNoteContent.trim(), isActionItem);
-    setNotes(prev => [...prev, note]);
-    setNewNoteContent('');
-    setIsActionItem(false);
-  };
-
-  const handleRsvp = async (status: 'ATTENDING' | 'NOT_ATTENDING' | 'MAYBE') => {
-    if (!meeting) return;
-    await hooks.submitRsvp(meeting.id, status);
-    setRsvpStatus(status);
-  };
-
-  if (!meeting) return null;
-
-  const inputCls = "w-full p-2 border-2 border-black rounded-base font-bold bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] focus:translate-x-[1px] focus:translate-y-[1px] focus:shadow-none transition-all outline-none text-sm";
-
-  const TabBtn = ({ tab, label }: { tab: 'info' | 'agenda' | 'notes'; label: string }) => (
-    <button onClick={() => handleTabChange(tab)} className={`px-4 py-2 font-black text-xs uppercase tracking-wider border-b-2 transition-all ${activeTab === tab ? 'border-black text-black' : 'border-transparent text-gray-400 hover:text-black'}`}>
-      {label}
-    </button>
-  );
-
-  return (
-    <>
-      <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="fixed right-0 top-0 h-full z-50 w-full max-w-lg bg-white border-l-4 border-black shadow-[-8px_0px_0px_0px_rgba(0,0,0,0.1)] flex flex-col">
-
-        {/* Header */}
-        <div className={`border-b-4 border-black p-5 flex-shrink-0 ${isLive ? 'bg-amber-100' : 'bg-main/10'}`}>
-          <div className="flex items-start justify-between gap-3 mb-3">
-            <div className="flex-1">
-              {isLive && <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase bg-amber-500 text-white px-2 py-0.5 rounded-full mb-2">● LIVE NOW</span>}
-              <h2 className="text-xl font-black leading-tight">{meeting.title}</h2>
-            </div>
-            <button onClick={onClose} className="p-1.5 hover:bg-black/10 rounded flex-shrink-0"><X className="h-5 w-5" /></button>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <span className={`px-2 py-0.5 border-2 font-bold text-[9px] uppercase rounded-base ${STATUS_STYLES[meeting.status]}`}>
-              {meeting.status}
-            </span>
-            <span className="flex items-center gap-1 text-[10px] font-black uppercase text-gray-600">
-              {LOCATION_ICONS[meeting.locationType]} {meeting.locationType}
-            </span>
-            {meeting.privacy === 'PRIVATE' && (
-              <span className="flex items-center gap-1 text-[10px] font-black uppercase text-gray-600">
-                <Lock className="h-3 w-3" /> Private
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex border-b-2 border-black flex-shrink-0 bg-white">
-          <TabBtn tab="info" label="Info" />
-          <TabBtn tab="agenda" label="Agenda" />
-          <TabBtn tab="notes" label="Notes" />
-        </div>
-
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto">
-
-          {/* ── INFO ── */}
-          {activeTab === 'info' && (
-            <div className="p-5 space-y-5">
-              {/* Time */}
-              <div className="flex items-start gap-3 p-4 bg-white border-2 border-black rounded-base shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                <CalendarDays className="h-5 w-5 mt-0.5 flex-shrink-0" />
-                <div>
-                  <p className="font-black text-sm">{startDate ? format(startDate, "EEEE, MMMM d, yyyy") : '—'}</p>
-                  <p className="font-bold text-xs text-gray-500 mt-0.5">
-                    {startDate ? formatTime12h(startDate) : ''} — {endDate ? formatTime12h(endDate) : ''} · {meeting.duration} min
-                  </p>
-                </div>
-              </div>
-
-              {/* Location / URL */}
-              {(meeting.meetingUrl || meeting.location) && (
-                <div className="p-4 bg-white border-2 border-black rounded-base shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                  {meeting.meetingUrl && (
-                    <a href={meeting.meetingUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm font-black text-blue-700 underline hover:text-blue-900">
-                      <Video className="h-4 w-4 flex-shrink-0" /> {meeting.meetingUrl}
-                    </a>
-                  )}
-                  {meeting.location && (
-                    <p className="flex items-center gap-2 text-sm font-bold mt-1">
-                      <MapPin className="h-4 w-4" /> {meeting.location}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {/* Description */}
-              {meeting.description && (
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">About</p>
-                  <p className="text-sm font-bold text-gray-700 leading-relaxed">{meeting.description}</p>
-                </div>
-              )}
-
-              {/* Participants */}
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
-                  Participants ({meeting.participants?.length || 0})
-                </p>
-                <div className="space-y-1.5">
-                  {meeting.participants?.map(p => (
-                    <div key={p.id} className="flex items-center justify-between px-3 py-2 bg-white border-2 border-black rounded-base text-xs font-bold">
-                      <span className="flex items-center gap-2">
-                        <Users className="h-3 w-3" />
-                        {formatUserHandle(p.userId)}
-                        {p.userId === meeting.organizerId && <span className="bg-main text-black text-[8px] font-black px-1.5 rounded">HOST</span>}
-                      </span>
-                      <span className="text-gray-400 uppercase text-[9px]">{p.status}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* RSVP */}
-              {isUpcoming && meeting.status !== 'CANCELED' && !isOrganizer && (
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Your RSVP</p>
-                  <div className="flex gap-2">
-                    <Button size="sm" onClick={() => handleRsvp('ATTENDING')} className={`flex-1 font-black text-xs border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${rsvpStatus === 'ATTENDING' ? 'bg-emerald-400' : ''}`}>
-                      <Check className="h-3.5 w-3.5 mr-1" /> Going
-                    </Button>
-                    <Button size="sm" onClick={() => handleRsvp('MAYBE')} variant="neutral" className={`flex-1 font-black text-xs border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${rsvpStatus === 'MAYBE' ? 'bg-amber-200' : ''}`}>
-                      <Minus className="h-3.5 w-3.5 mr-1" /> Maybe
-                    </Button>
-                    <Button size="sm" onClick={() => handleRsvp('NOT_ATTENDING')} variant="neutral" className={`flex-1 font-black text-xs border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] ${rsvpStatus === 'NOT_ATTENDING' ? 'bg-red-100' : ''}`}>
-                      <X className="h-3.5 w-3.5 mr-1" /> Can't go
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {/* Attendance */}
-              {(isLive || meeting.status === 'IN_PROGRESS') && (
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={() => hooks.checkIn(meeting.id)} className="flex-1 font-black text-xs border-2 border-black bg-emerald-400 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                    <LogIn className="h-3.5 w-3.5 mr-1" /> Check In
-                  </Button>
-                  <Button size="sm" onClick={() => hooks.checkOut(meeting.id)} variant="neutral" className="flex-1 font-black text-xs border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                    <LogOut className="h-3.5 w-3.5 mr-1" /> Check Out
-                  </Button>
-                </div>
-              )}
-
-              {/* Join Link */}
-              {meeting.meetingUrl && isUpcoming && (
-                <a href={meeting.meetingUrl} target="_blank" rel="noopener noreferrer">
-                  <Button className="w-full font-black uppercase border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-                    <Video className="h-4 w-4 mr-2" /> Join Meeting
-                  </Button>
-                </a>
-              )}
-
-              {/* Cancel (organizer) */}
-              {isOrganizer && meeting.status === 'SCHEDULED' && (
-                <Button variant="neutral" size="sm" onClick={() => hooks.cancelMeeting(meeting.id).then(onClose)} className="w-full font-black text-xs border-2 border-red-500 text-red-600 hover:bg-red-50">
-                  <Trash2 className="h-3.5 w-3.5 mr-1" /> Cancel Meeting
-                </Button>
-              )}
-            </div>
-          )}
-
-          {/* ── AGENDA ── */}
-          {activeTab === 'agenda' && (
-            <div className="p-5 space-y-4">
-              {isOrganizer && (
-                <div className="flex gap-2">
-                  <input className="flex-1 p-2 border-2 border-black rounded-base font-bold text-sm bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none" placeholder="Add agenda item..." value={newAgendaTitle} onChange={e => setNewAgendaTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleAddAgenda()} />
-                  <Button size="sm" onClick={handleAddAgenda} className="font-black border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] px-3">
-                    <PlusCircle className="h-4 w-4" />
-                  </Button>
-                </div>
-              )}
-              {loadingData ? (
-                <div className="space-y-2">{[1,2,3].map(i => <Skeleton key={i} className="h-10 rounded-base" />)}</div>
-              ) : agendaItems.length === 0 ? (
-                <div className="text-center py-10 font-bold text-gray-400 text-xs uppercase tracking-widest">
-                  No agenda items yet.
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {agendaItems.map((item, idx) => (
-                    <div key={item.id} className="flex items-start gap-3 p-3 bg-white border-2 border-black rounded-base">
-                      <span className="w-6 h-6 bg-main border-2 border-black rounded-base flex items-center justify-center font-black text-xs flex-shrink-0">{idx + 1}</span>
-                      <div className="flex-1">
-                        <p className="font-black text-sm">{item.title}</p>
-                        {item.description && <p className="text-xs font-bold text-gray-500 mt-0.5">{item.description}</p>}
-                        {item.duration && <p className="text-[9px] font-black text-gray-400 mt-1 uppercase">{item.duration} min</p>}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ── NOTES ── */}
-          {activeTab === 'notes' && (
-            <div className="p-5 space-y-4">
-              <div className="space-y-2">
-                <textarea className="w-full p-2.5 border-2 border-black rounded-base font-bold text-sm bg-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] outline-none resize-none" rows={3} placeholder="Write a note or action item..." value={newNoteContent} onChange={e => setNewNoteContent(e.target.value)} />
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={isActionItem} onChange={e => setIsActionItem(e.target.checked)} className="w-4 h-4 border-2 border-black rounded" />
-                    <span className="text-xs font-black uppercase tracking-wider">Action Item</span>
-                  </label>
-                  <Button size="sm" onClick={handleAddNote} disabled={!newNoteContent.trim()} className="font-black border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] text-xs">
-                    <Save className="h-3.5 w-3.5 mr-1" /> Save Note
-                  </Button>
-                </div>
-              </div>
-              {loadingData ? (
-                <div className="space-y-2">{[1,2].map(i => <Skeleton key={i} className="h-16 rounded-base" />)}</div>
-              ) : notes.length === 0 ? (
-                <div className="text-center py-10 font-bold text-gray-400 text-xs uppercase tracking-widest">No notes yet.</div>
-              ) : (
-                <div className="space-y-3">
-                  {notes.map(note => (
-                    <div key={note.id} className={`p-3 border-2 border-black rounded-base ${note.isActionItem ? 'bg-amber-50' : 'bg-white'}`}>
-                      {note.isActionItem && (
-                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase bg-amber-400 text-black px-1.5 py-0.5 rounded mb-1">
-                          <ListChecks className="h-2.5 w-2.5" /> Action Item
-                        </span>
-                      )}
-                      <p className="text-sm font-bold text-gray-700">{note.content}</p>
-                      <p className="text-[9px] text-gray-400 font-bold mt-1">Written by {formatUserHandle(note.authorId)}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-    </>
-  );
-}
-
 // ── Main Calendar Page ───────────────────────────────────────────────────────
 
 export default function CalendarPage() {
@@ -580,7 +284,8 @@ export default function CalendarPage() {
 
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-  const [selectedMeeting, setSelectedMeeting] = useState<Meeting | null>(null);
+  const router = useRouter();
+  const openMeeting = (m: Meeting) => router.push(`/dashboard/meetings/${m.id}`);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [view, setView] = useState<'month' | 'list'>('month');
 
@@ -624,7 +329,7 @@ export default function CalendarPage() {
     };
     return (
       <div
-        onClick={(e) => { e.stopPropagation(); setSelectedMeeting(meeting); }}
+        onClick={(e) => { e.stopPropagation(); openMeeting(meeting); }}
         className={`text-[9px] font-black truncate px-1.5 py-0.5 rounded cursor-pointer hover:opacity-80 transition-opacity ${colors[meeting.status]}`}
       >
         {formatTime12h(parseISO(meeting.startTime))} {meeting.title}
@@ -772,7 +477,7 @@ export default function CalendarPage() {
                     return (
                       <div
                         key={meeting.id}
-                        onClick={() => setSelectedMeeting(meeting)}
+                        onClick={() => openMeeting(meeting)}
                         className="flex items-center gap-4 px-5 py-4 border-b-2 border-black last:border-b-0 hover:bg-main/10 cursor-pointer transition-colors group"
                       >
                         <div className="w-12 text-center flex-shrink-0">
@@ -832,7 +537,7 @@ export default function CalendarPage() {
                       return (
                         <div
                           key={m.id}
-                          onClick={() => setSelectedMeeting(m)}
+                          onClick={() => openMeeting(m)}
                           className="p-4 hover:bg-main/10 cursor-pointer transition-colors group"
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -878,7 +583,7 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={m.id}
-                      onClick={() => setSelectedMeeting(m)}
+                      onClick={() => openMeeting(m)}
                       className="flex items-center gap-3 p-3 border-2 border-black rounded-base hover:bg-main/10 cursor-pointer transition-colors"
                     >
                       <div className="w-9 h-9 bg-main border-2 border-black rounded-base flex flex-col items-center justify-center flex-shrink-0">
@@ -908,14 +613,6 @@ export default function CalendarPage() {
         />
       )}
 
-      {selectedMeeting && (
-        <MeetingDetailPanel
-          meeting={selectedMeeting}
-          onClose={() => setSelectedMeeting(null)}
-          currentUserId={currentUserId}
-          hooks={hooks}
-        />
-      )}
     </div>
   );
 }
