@@ -290,7 +290,7 @@ export default function TasksPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-4 border-black pb-8">
         <div className="flex-1">
-          <h1 className="text-4xl md:text-6xl font-black font-heading tracking-tighter text-white mb-4" style={{ WebkitTextStroke: '2px black' }}>
+          <h1 className="text-3xl sm:text-4xl md:text-6xl break-words font-black font-heading tracking-tighter text-white mb-4" style={{ WebkitTextStroke: '2px black' }}>
             CLASSROOM
           </h1>
           <div className="flex flex-wrap gap-3">
@@ -317,7 +317,7 @@ export default function TasksPage() {
         {/* Left: Tabs */}
         <div className="lg:col-span-8 space-y-6">
           <Tabs defaultValue="available" className="w-full">
-            <TabsList className="bg-transparent mb-0 flex gap-3 h-auto p-0 border-none flex-wrap">
+            <TabsList className="bg-transparent mb-0 flex gap-3 !h-auto p-0 border-none flex-wrap">
               {[
                 { value: 'my-tasks', label: 'My Queue', count: myTasks.length },
                 { value: 'available', label: 'Explorer Hub', count: tasks.length },

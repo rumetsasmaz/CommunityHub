@@ -296,7 +296,7 @@ export default function ModerationPage() {
       )}
 
       <Tabs defaultValue="reports" className="w-full">
-        <TabsList className="bg-transparent h-auto p-0 flex gap-4 flex-wrap border-none mb-6">
+        <TabsList className="bg-transparent !h-auto p-0 flex gap-4 flex-wrap border-none mb-6">
           <TabsTrigger value="reports" className={tabClass}>
             Reports
           </TabsTrigger>
