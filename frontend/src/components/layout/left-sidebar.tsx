@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useCommunities } from "@/hooks/use-communities";
-import { Compass, Plus } from "lucide-react";
+import { Compass, Plus, Shield } from "lucide-react";
+import { useModerationRole } from "@/hooks/use-moderation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -34,6 +35,7 @@ export function LeftSidebar() {
   const { data: session } = useSession();
   const { communities } = useCommunities();
   const pathname = usePathname();
+  const { canModerate } = useModerationRole();
 
   // Determine if we should show the sidebar on this page.
   // Hide on landing page (/)
@@ -103,6 +105,17 @@ export function LeftSidebar() {
         </SidebarTooltip>
       ))}
 
+      {/* Moderasyon paneli: sadece ADMIN / SUPER_ADMIN görür */}
+      {canModerate && <div className="w-8 h-[2px] bg-white/20 rounded-full my-1" />}
+      {canModerate && (
+        <SidebarTooltip label="Moderation">
+          <Link href="/dashboard/moderation" className="relative group">
+            <div className="w-12 h-12 rounded-[24px] group-hover:rounded-[16px] bg-zinc-800 text-yellow-400 group-hover:bg-yellow-400 group-hover:text-black transition-all duration-300 flex items-center justify-center">
+              <Shield className="w-6 h-6 stroke-[2.5]" />
+            </div>
+          </Link>
+        </SidebarTooltip>
+      )}
     </aside>
   );
 }
