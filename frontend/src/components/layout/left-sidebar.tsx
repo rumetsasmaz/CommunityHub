@@ -6,7 +6,7 @@ import { useCommunities } from "@/hooks/use-communities";
 import { Compass, Plus, Shield } from "lucide-react";
 import { useModerationRole } from "@/hooks/use-moderation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 import { 
@@ -45,16 +45,28 @@ export function LeftSidebar() {
     (c) => c.founderId === session?.user?.id || c.isMember
   );
 
-  useEffect(() => {
-    // Add padding to body if sidebar is visible so content doesn't get covered.
-    if (session && !isHidden) {
-      document.body.style.paddingLeft = "80px"; // 80px is w-20
-    } else {
-      document.body.style.paddingLeft = "0px";
-    }
+  // Mobilde menü varsayılan olarak kapalı; üst menüdeki ☰ butonu
+  // "sidebar:toggle" olayını gönderince açılıp kapanır.
+  const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    const toggle = () => setMobileOpen((open) => !open);
+    window.addEventListener("sidebar:toggle", toggle);
+    return () => window.removeEventListener("sidebar:toggle", toggle);
+  }, []);
+
+  // Sayfa değişince mobil menüyü kapat.
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    // Menü görünürken içerik altında kalmasın diye body'ye sınıf ekle.
+    // Boşluk sadece md (768px) ve üstünde veriliyor (globals.css).
+    const visible = !!session && !isHidden;
+    document.body.classList.toggle("has-sidebar", visible);
     return () => {
-      document.body.style.paddingLeft = "0px";
+      document.body.classList.remove("has-sidebar");
     };
   }, [session, isHidden]);
 
@@ -63,11 +75,25 @@ export function LeftSidebar() {
   }
 
   return (
-    <aside className="fixed left-0 top-0 bottom-0 w-20 bg-black border-r-4 border-border flex flex-col items-center py-4 gap-4 z-[60] overflow-y-auto custom-scrollbar">
+    <>
+    {mobileOpen && (
+      <button
+        type="button"
+        aria-label="Close menu"
+        className="md:hidden fixed inset-0 z-[59] bg-black/40"
+        onClick={() => setMobileOpen(false)}
+      />
+    )}
+    <aside
+      aria-label="Communities"
+      className={`fixed left-0 top-0 bottom-0 w-20 bg-black border-r-4 border-border flex flex-col items-center py-4 gap-4 z-[60] overflow-y-auto custom-scrollbar transition-transform md:translate-x-0 ${
+        mobileOpen ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
       
       {/* Home / Discover Icon */}
       <SidebarTooltip label="Discover Communities">
-        <Link href="/discover" className="relative group">
+        <Link href="/discover" aria-label="Discover communities" className="relative group">
           <div className="w-12 h-12 rounded-[24px] group-hover:rounded-[16px] bg-white transition-all duration-300 flex items-center justify-center border-2 border-transparent group-hover:border-white shadow-sm overflow-hidden">
             <div className="w-full h-full bg-main flex items-center justify-center">
               <Compass className="w-7 h-7 text-black fill-transparent stroke-[2.5]" />
@@ -78,7 +104,7 @@ export function LeftSidebar() {
 
       {/* Create Community Icon */}
       <SidebarTooltip label="Create Community">
-        <Link href="/create-community" className="relative group mt-2">
+        <Link href="/create-community" aria-label="Create a community" className="relative group mt-2">
           <div className="w-12 h-12 rounded-[24px] group-hover:rounded-[16px] bg-zinc-800 text-green-500 group-hover:bg-green-500 group-hover:text-white transition-all duration-300 flex items-center justify-center border-2 border-transparent">
             <Plus className="w-6 h-6 stroke-[3]" />
           </div>
@@ -91,7 +117,8 @@ export function LeftSidebar() {
       {myCommunities.map((community) => (
         <SidebarTooltip key={community.id} label={community.name}>
           <Link 
-            href={`/dashboard?tenantId=${community.tenantId || community.id}`} 
+            href={`/dashboard?tenantId=${community.tenantId || community.id}`}
+            aria-label={community.name}
             className="relative group"
           >
             <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-2 h-0 group-hover:h-5 bg-white rounded-r-full transition-all duration-300" />
@@ -109,7 +136,7 @@ export function LeftSidebar() {
       {canModerate && <div className="w-8 h-[2px] bg-white/20 rounded-full my-1" />}
       {canModerate && (
         <SidebarTooltip label="Moderation">
-          <Link href="/dashboard/moderation" className="relative group">
+          <Link href="/dashboard/moderation" aria-label="Moderation" className="relative group">
             <div className="w-12 h-12 rounded-[24px] group-hover:rounded-[16px] bg-zinc-800 text-yellow-400 group-hover:bg-yellow-400 group-hover:text-black transition-all duration-300 flex items-center justify-center">
               <Shield className="w-6 h-6 stroke-[2.5]" />
             </div>
@@ -117,5 +144,6 @@ export function LeftSidebar() {
         </SidebarTooltip>
       )}
     </aside>
+    </>
   );
 }

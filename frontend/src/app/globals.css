@@ -125,3 +125,11 @@
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 }
+
+/* Sol topluluk menüsü görünürken içerik onun altında kalmasın.
+   Mobilde menü üstte açılır kapanır, boşluk sadece md ve üstünde. */
+@media (min-width: 768px) {
+  body.has-sidebar {
+    padding-left: 80px;
+  }
+}
