@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCurrentCommunity, CommunityMember } from "@/hooks/use-current-community";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -259,7 +260,7 @@ const MemberCard = memo(function MemberCard({
             <AvatarFallback className="bg-main font-black">U</AvatarFallback>
           </Avatar>
         </div>
-        <h4 className="font-black text-lg uppercase truncate max-w-full italic px-2">{formatUserHandle(member.userId)}</h4>
+        <h4 className="font-black text-lg uppercase truncate max-w-full italic px-2"><Link href={`/users/${member.userId}`} className="hover:underline">{formatUserHandle(member.userId)}</Link></h4>
         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
           {member.status === 'ACTIVE' ? 'Verified Member' : 'Pending Request'}
         </p>
