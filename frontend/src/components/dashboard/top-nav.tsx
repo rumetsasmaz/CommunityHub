@@ -23,6 +23,7 @@ const NAV_LINKS = [
   { href: "/dashboard/calendar", label: "Calendar" },
   { href: "/dashboard/leaderboard", label: "Leaderboard" },
   { href: "/dashboard/members", label: "Members" },
+  { href: "/dashboard/clubs", label: "Clubs" },
 ];
 
 export function TopNav() {
