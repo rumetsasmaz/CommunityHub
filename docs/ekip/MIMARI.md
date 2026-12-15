@@ -186,12 +186,30 @@ Cevap aynı yoldan geri döner: handler `community.id` döndürür → controlle
 Yazma işleri **command**, okuma işleri **query**. Örnek: `GET /api/communities`
 
 ```
-controller.getCommunities() → queryBus.execute(new GetAllCommunitiesQuery())
-  → GetAllCommunitiesHandler → communityRepository.findAll() → mapper.toDomain() → controller DTO'ya çevirir
+controller.getCommunities() → queryBus.execute(new GetAllCommunitiesQuery(page, limit))
+  → GetAllCommunitiesHandler → communityRepository.findPage(skip, take) → mapper.toDomain() → controller DTO'ya çevirir
 ```
 
 Bu ayrıma **CQRS** (*Command Query Responsibility Segregation*) denir. Faydası: okuma ve yazma kodu birbirine
 karışmaz, her işin kendi küçük dosyası olur.
+
+### Liste döndüren endpoint'lerde sayfalama
+
+Hiçbir liste "hepsini" döndürmez; kayıt sayısı büyüyünce yavaşlar. Ortak kalıp `src/shared/pagination/pagination.ts`:
+
+```ts
+@Get()
+async list(@Query(paginationPipe) query: PaginationQueryDto) {      // ?page=2&limit=10
+  const { data, total } = await this.queryBus.execute(new ListXQuery(query.page, query.limit));
+  return new PaginatedResponseDto(data, total, query.page, query.limit);
+}
+// Repository: findAndCount({ skip: (page - 1) * limit, take: limit, order: { createdAt: 'DESC' } })
+```
+
+- Cevap her zaman `{ data: [...], meta: { page, limit, total, totalPages, hasNext, hasPrev } }`.
+- `limit` en fazla 100; fazlası ve geçersiz değerler 400 döner. Ek filtreler için DTO'yu genişlet
+  (örnek: `GetSocialPostsQueryDto extends PaginationQueryDto`).
+- Frontend tarafında tip: `Paginated<T>` (`frontend/src/lib/pagination.ts`). Örnek "Load more": `use-activity-feed.ts`.
 
 ## 6. Multi-tenant: "hangi topluluk adına?"
 

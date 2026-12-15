@@ -10,6 +10,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Inject,
+  Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { v7 as uuidv7 } from 'uuid';
@@ -39,6 +40,11 @@ import {
   CommunityMemberResponseDto,
 } from 'src/modules/communities/application/dto';
 import { Community } from 'src/modules/communities/domain/entities/community.entity';
+import {
+  PaginatedResponseDto,
+  PaginationQueryDto,
+  paginationPipe,
+} from 'src/shared/pagination/pagination';
 import { CommunityMember } from 'src/modules/communities/domain/entities/community-member.entity';
 
 @Controller('communities')
@@ -55,11 +61,12 @@ export class CommunitiesController {
   @Public()
   @TenantOptional()
   async getCommunities(
+    @Query(paginationPipe) pagination: PaginationQueryDto,
     @CurrentUser('id') userId?: string,
-  ): Promise<CommunityResponseDto[]> {
-    const communities: Community[] = await this.queryBus.execute(
-      new GetAllCommunitiesQuery(),
-    );
+  ): Promise<PaginatedResponseDto<CommunityResponseDto>> {
+    const { data: communities, total } = (await this.queryBus.execute(
+      new GetAllCommunitiesQuery(pagination.page, pagination.limit),
+    )) as { data: Community[]; total: number };
 
     // Giriş yapmış kullanıcı için hangi topluluklarda aktif üye olduğunu işaretle.
     // Frontend (sol menü, dashboard, topluluk kartları) bu alana güveniyor.
@@ -71,10 +78,16 @@ export class CommunitiesController {
         .forEach((m) => memberOf.add(m.communityId));
     }
 
-    return communities.map((community) => ({
+    const items = communities.map((community) => ({
       ...this.mapCommunityToDto(community),
       ...(userId ? { isMember: memberOf.has(community.id) } : {}),
     }));
+    return new PaginatedResponseDto(
+      items,
+      total,
+      pagination.page,
+      pagination.limit,
+    );
   }
 
   @Post()

@@ -21,7 +21,10 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
   const tenantIdFromUrl = searchParams.get("tenantId");
   
-  const { posts, isLoading, error, createPost, toggleLike, deletePost, editPost } = useActivityFeed();
+  const {
+    posts, isLoading, error, hasMore, isLoadingMore, loadMore,
+    createPost, toggleLike, deletePost, editPost,
+  } = useActivityFeed();
 
   // Sync URL tenantId to context
   useEffect(() => {
@@ -100,10 +103,18 @@ export default function DashboardPage() {
                 />
               ))}
               
-              {/* End of feed message */}
-              <div className="text-center text-muted-foreground text-sm py-8">
-                You've caught up with all the latest activity!
-              </div>
+              {/* Sonraki sayfa ya da akışın sonu */}
+              {hasMore ? (
+                <div className="flex justify-center py-6">
+                  <Button variant="neutral" onClick={loadMore} disabled={isLoadingMore}>
+                    {isLoadingMore ? "Loading..." : "Load more"}
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center text-muted-foreground text-sm py-8">
+                  You've caught up with all the latest activity!
+                </div>
+              )}
             </>
           )}
         </div>

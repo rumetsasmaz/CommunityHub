@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { apiClient } from "@/lib/api-client";
+import { MAX_PAGE_SIZE, Paginated } from "@/lib/pagination";
 
 export interface Community {
   id: string;
@@ -28,8 +29,12 @@ export function useCommunities() {
       try {
         setIsLoading(true);
         // Assuming backend exposes a route to get public/discoverable communities
-        const response = await apiClient.get<Community[]>("/communities");
-        setCommunities(response.data);
+        // Liste artık sayfalı. Sol menü ve keşfet sayfası şimdilik tek sayfada en fazla
+        // 100 topluluk gösteriyor; daha fazlası için "benim topluluklarım" endpoint'i gerekecek.
+        const response = await apiClient.get<Paginated<Community>>("/communities", {
+          params: { limit: MAX_PAGE_SIZE },
+        });
+        setCommunities(response.data.data);
         setError(null);
       } catch (err: any) {
         console.error("Failed to fetch communities", err);

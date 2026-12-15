@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { apiClient } from "@/lib/api-client";
 import { useTenantContext } from "@/components/providers/tenant-provider";
 import { Community } from "./use-communities";
+import { MAX_PAGE_SIZE, Paginated } from "@/lib/pagination";
 
 export interface CommunityMember {
   id: string;
@@ -45,8 +46,10 @@ export function useCurrentCommunity() {
         setIsLoading(true);
         // Step 1: Find the current community from the list of all communities by tenantId
         // In a real production scenario, the backend should expose GET /communities/by-tenant
-        const allCommunitiesRes = await apiClient.get<Community[]>("/communities");
-        const matchedCommunity = allCommunitiesRes.data.find(c => c.tenantId === tenantId);
+        const allCommunitiesRes = await apiClient.get<Paginated<Community>>("/communities", {
+          params: { limit: MAX_PAGE_SIZE },
+        });
+        const matchedCommunity = allCommunitiesRes.data.data.find(c => c.tenantId === tenantId);
 
         if (!matchedCommunity) {
           throw new Error("Community not found for the given tenant ID");

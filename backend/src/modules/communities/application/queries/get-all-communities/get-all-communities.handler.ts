@@ -11,7 +11,12 @@ export class GetAllCommunitiesHandler implements IQueryHandler<GetAllCommunities
     private readonly communityRepository: ICommunityRepository,
   ) {}
 
-  async execute(): Promise<Community[]> {
-    return this.communityRepository.findAll();
+  async execute(
+    query: GetAllCommunitiesQuery,
+  ): Promise<{ data: Community[]; total: number }> {
+    return this.communityRepository.findPage(
+      (query.page - 1) * query.limit,
+      query.limit,
+    );
   }
 }

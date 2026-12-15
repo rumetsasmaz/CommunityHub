@@ -2,7 +2,6 @@ import { QueryHandler, IQueryHandler } from '@nestjs/cqrs';
 import { Inject } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 import { GetSocialPostsQuery } from './get-social-posts.query';
-import { TENANT_CONTEXT_KEY, TenantContext } from 'src/shared/context/tenant-context';
 import type { ISocialPostRepository } from 'src/modules/activity-feed/domain/repositories/social-post.repository.interface';
 
 export interface SocialPostDto {
@@ -27,7 +26,6 @@ export class GetSocialPostsHandler implements IQueryHandler<GetSocialPostsQuery>
   ) {}
 
   async execute(query: GetSocialPostsQuery): Promise<{ items: SocialPostDto[]; total: number }> {
-    const tenantId = this.cls.get<TenantContext>(TENANT_CONTEXT_KEY)?.tenantId;
     let items;
     let total;
 
@@ -38,14 +36,11 @@ export class GetSocialPostsHandler implements IQueryHandler<GetSocialPostsQuery>
       items = await this.repository.findByStatus(query.status, query.limit, query.offset);
       total = await this.repository.countByStatus(query.status);
     } else {
+      // Repository zaten sadece bu topluluğun gönderilerini döndürüyor (tenant filtresi).
+      // Eskiden burada bellekte ikinci kez filtreleniyor ve total = sayfadaki kayıt
+      // sayısı yazılıyordu; sayfa sayısı hesaplanamıyordu.
       items = await this.repository.findAll(query.limit, query.offset);
-      
-      if (tenantId) {
-        items = items.filter(post => (post as any).tenantId === tenantId);
-        total = items.length;
-      } else {
-        total = await this.repository.countAll();
-      }
+      total = await this.repository.countAll();
     }
 
     return {
