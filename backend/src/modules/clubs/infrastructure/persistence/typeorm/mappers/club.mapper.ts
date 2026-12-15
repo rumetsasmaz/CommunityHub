@@ -15,6 +15,7 @@ export class ClubMapper {
         logoUrl: raw.logoUrl,
         visibility: raw.visibility as ClubVisibility,
         leaders: raw.leaders,
+        createdBy: raw.createdByUserId,
         manifesto: raw.manifesto
           ? ClubManifesto.create(raw.manifesto)
           : undefined,
@@ -37,6 +38,8 @@ export class ClubMapper {
       logoUrl: club.logoUrl,
       visibility: club.visibility,
       leaders: club.leaders,
+      // Veritabanında NOT NULL; önceden hiç yazılmadığı için kulüp oluşturma 500 veriyordu.
+      createdByUserId: club.createdBy,
       manifesto: club.manifesto?.toString(),
       slackUrl: club.slackUrl,
       discordUrl: club.discordUrl,

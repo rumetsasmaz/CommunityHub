@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { apiClient } from "@/lib/api-client";
+import { MAX_PAGE_SIZE } from "@/lib/pagination";
 import { useTenantContext } from "@/components/providers/tenant-provider";
 
 export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'IN_REVIEW' | 'DONE' | 'CANCELED';
@@ -108,8 +109,10 @@ export function useTasks() {
       const endpoint = params?.search || params?.status
         ? "/tasks/search/public"
         : "/tasks/public";
-      const response = await apiClient.get(endpoint, { params });
-      // search returns paginated { data, total, page }, plain returns array
+      const response = await apiClient.get(endpoint, {
+        params: { limit: MAX_PAGE_SIZE, ...params },
+      });
+      // Hem düz liste hem arama sayfalı döner: { data, meta }
       const data = response.data?.data ?? response.data;
       setTasks(Array.isArray(data) ? data : []);
     } catch (err: any) {
@@ -127,7 +130,9 @@ export function useTasks() {
       const endpoint = params?.search || params?.status
         ? "/tasks/search/assigned-to-me"
         : "/tasks/assigned-to-me";
-      const response = await apiClient.get(endpoint, { params });
+      const response = await apiClient.get(endpoint, {
+        params: { limit: MAX_PAGE_SIZE, ...params },
+      });
       const data = response.data?.data ?? response.data;
       setMyTasks(Array.isArray(data) ? data : []);
     } catch (err: any) {
@@ -143,7 +148,9 @@ export function useTasks() {
       const endpoint = params?.search || params?.status
         ? "/tasks/search/assigned-by-me"
         : "/tasks/assigned-by-me";
-      const response = await apiClient.get(endpoint, { params });
+      const response = await apiClient.get(endpoint, {
+        params: { limit: MAX_PAGE_SIZE, ...params },
+      });
       const data = response.data?.data ?? response.data;
       setMyCreatedTasks(Array.isArray(data) ? data : []);
     } catch (err: any) {

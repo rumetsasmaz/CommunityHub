@@ -10,6 +10,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Inject,
+  Query,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { v7 as uuidv7 } from 'uuid';
@@ -39,6 +40,11 @@ import {
   CommunityMemberResponseDto,
 } from 'src/modules/communities/application/dto';
 import { Community } from 'src/modules/communities/domain/entities/community.entity';
+import {
+  PaginatedResponseDto,
+  PaginationQueryDto,
+  paginationPipe,
+} from 'src/shared/pagination/pagination';
 import { CommunityMember } from 'src/modules/communities/domain/entities/community-member.entity';
 
 @Controller('communities')
@@ -54,11 +60,34 @@ export class CommunitiesController {
   @Get()
   @Public()
   @TenantOptional()
-  async getCommunities(): Promise<CommunityResponseDto[]> {
-    const communities = await this.queryBus.execute(
-      new GetAllCommunitiesQuery(),
+  async getCommunities(
+    @Query(paginationPipe) pagination: PaginationQueryDto,
+    @CurrentUser('id') userId?: string,
+  ): Promise<PaginatedResponseDto<CommunityResponseDto>> {
+    const { data: communities, total } = (await this.queryBus.execute(
+      new GetAllCommunitiesQuery(pagination.page, pagination.limit),
+    )) as { data: Community[]; total: number };
+
+    // Giriş yapmış kullanıcı için hangi topluluklarda aktif üye olduğunu işaretle.
+    // Frontend (sol menü, dashboard, topluluk kartları) bu alana güveniyor.
+    const memberOf = new Set<string>();
+    if (userId) {
+      const memberships = await this.memberRepository.findByUserId(userId);
+      memberships
+        .filter((m) => m.status === 'ACTIVE')
+        .forEach((m) => memberOf.add(m.communityId));
+    }
+
+    const items = communities.map((community) => ({
+      ...this.mapCommunityToDto(community),
+      ...(userId ? { isMember: memberOf.has(community.id) } : {}),
+    }));
+    return new PaginatedResponseDto(
+      items,
+      total,
+      pagination.page,
+      pagination.limit,
     );
-    return communities.map((community: Community) => this.mapCommunityToDto(community));
   }
 
   @Post()

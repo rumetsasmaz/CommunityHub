@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { CreatePostInput } from "@/components/dashboard/create-post-input";
 import { PostCard } from "@/components/dashboard/post-card";
 import { RightSidebar } from "@/components/dashboard/right-sidebar";
@@ -19,7 +21,10 @@ export default function DashboardPage() {
   const searchParams = useSearchParams();
   const tenantIdFromUrl = searchParams.get("tenantId");
   
-  const { posts, isLoading, error, createPost, toggleLike, deletePost, editPost } = useActivityFeed();
+  const {
+    posts, isLoading, error, hasMore, isLoadingMore, loadMore,
+    createPost, toggleLike, deletePost, editPost,
+  } = useActivityFeed();
 
   // Sync URL tenantId to context
   useEffect(() => {
@@ -28,17 +33,42 @@ export default function DashboardPage() {
     }
   }, [tenantIdFromUrl, currentTenantId, setTenantId]);
 
+  // Kullanıcının kurucusu ya da üyesi olduğu ilk topluluk (yoksa undefined)
+  const myCommunity = communities.find(
+    (c) => c.founderId === session?.user?.id || c.isMember
+  );
+  const hasTenant = Boolean(tenantIdFromUrl || currentTenantId);
+
   useEffect(() => {
-    if (!communitiesLoading && communities.length > 0 && !tenantIdFromUrl) {
-      const myCommunity = communities.find(
-        (c) => c.founderId === session?.user?.id || c.isMember
-      );
-      
+    if (!communitiesLoading && !tenantIdFromUrl) {
       if (myCommunity) {
         router.replace(`/dashboard?tenantId=${myCommunity.tenantId || myCommunity.id}`);
       }
     }
-  }, [communities, communitiesLoading, tenantIdFromUrl, router, session]);
+  }, [myCommunity, communitiesLoading, tenantIdFromUrl, router]);
+
+  // Seçili topluluk yoksa akış isteği hiç atılmaz; sonsuz "Loading feed..." yerine
+  // ya yönlendirmeyi bekleriz ya da topluluğu olmayan kullanıcıya yol gösteririz.
+  if (!hasTenant) {
+    if (communitiesLoading || myCommunity) {
+      return (
+        <div className="text-center py-8 text-muted-foreground">
+          Loading dashboard...
+        </div>
+      );
+    }
+    return (
+      <div className="max-w-xl mx-auto text-center py-16 flex flex-col items-center gap-4">
+        <h2 className="text-2xl font-bold">You are not in a community yet</h2>
+        <p className="text-muted-foreground">
+          Join a community or create your own to see its activity feed here.
+        </p>
+        <Button asChild>
+          <Link href="/discover">Discover communities</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-20">
@@ -73,10 +103,18 @@ export default function DashboardPage() {
                 />
               ))}
               
-              {/* End of feed message */}
-              <div className="text-center text-muted-foreground text-sm py-8">
-                You've caught up with all the latest activity!
-              </div>
+              {/* Sonraki sayfa ya da akışın sonu */}
+              {hasMore ? (
+                <div className="flex justify-center py-6">
+                  <Button variant="neutral" onClick={loadMore} disabled={isLoadingMore}>
+                    {isLoadingMore ? "Loading..." : "Load more"}
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center text-muted-foreground text-sm py-8">
+                  You've caught up with all the latest activity!
+                </div>
+              )}
             </>
           )}
         </div>

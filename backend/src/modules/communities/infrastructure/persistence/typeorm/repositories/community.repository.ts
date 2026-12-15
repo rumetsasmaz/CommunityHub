@@ -35,6 +35,21 @@ export class CommunityRepository implements ICommunityRepository {
     return ormEntities.map((entity) => CommunityMapper.toDomain(entity));
   }
 
+  async findPage(
+    skip: number,
+    take: number,
+  ): Promise<{ data: Community[]; total: number }> {
+    const [ormEntities, total] = await this.repository.findAndCount({
+      order: { createdAt: 'DESC' },
+      skip,
+      take,
+    });
+    return {
+      data: ormEntities.map((entity) => CommunityMapper.toDomain(entity)),
+      total,
+    };
+  }
+
   async findByFounderId(founderId: string): Promise<Community[]> {
     const ormEntities = await this.repository.find({
       where: { founderId },

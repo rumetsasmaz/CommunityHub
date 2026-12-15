@@ -28,6 +28,12 @@ import { CreateSocialPostDto } from '../../application/dto/create-social-post.dt
 import { UpdateSocialPostDto } from '../../application/dto/update-social-post.dto';
 import { SocialPostResponseDto } from '../../application/dto/social-post-response.dto';
 import { ActivityFeedResponseDto } from '../../application/dto/activity-feed-response.dto';
+import { GetSocialPostsQueryDto } from '../../application/dto/get-social-posts-query.dto';
+import {
+  PaginatedResponseDto,
+  paginationPipe,
+  toOffset,
+} from 'src/shared/pagination/pagination';
 
 @Controller('activity-feed')
 @UseGuards(JwtAuthGuard, TenantContextCompleteGuard, TenantAccessGuard)
@@ -51,14 +57,17 @@ export class ActivityFeedController {
 
   @Get('posts')
   async getSocialPosts(
-    @Query('authorId') authorId?: string,
-    @Query('status') status?: string,
-    @Query('limit') limit: number = 20,
-    @Query('offset') offset: number = 0,
-  ): Promise<{ items: SocialPostResponseDto[]; total: number }> {
-    return this.queryBus.execute(
-      new GetSocialPostsQuery(authorId, status as any, limit, offset),
-    );
+    @Query(paginationPipe) query: GetSocialPostsQueryDto,
+  ): Promise<PaginatedResponseDto<SocialPostResponseDto>> {
+    const { items, total } = (await this.queryBus.execute(
+      new GetSocialPostsQuery(
+        query.authorId,
+        query.status,
+        query.limit,
+        toOffset(query),
+      ),
+    )) as { items: SocialPostResponseDto[]; total: number };
+    return new PaginatedResponseDto(items, total, query.page, query.limit);
   }
 
   @Post('posts')

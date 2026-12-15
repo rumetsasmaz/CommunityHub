@@ -127,6 +127,41 @@ Kapatmak için terminalde `Ctrl+C`, sonra `docker compose down`.
 **Kontrol:** http://localhost:3000/api/reference açılıyorsa kurulum tamam. Açılmıyorsa terminaldeki son
 20 satırı kopyalayıp gruba yaz.
 
+### Örnek veri yükle (önerilir)
+
+Boş bir veritabanında ekranlar da boş görünür. Tek komutla hazır kullanıcılar, bir topluluk, bir kulüp, görevler,
+bir toplantı ve gönderiler oluştur. Backend açıkken, yeni bir terminalde:
+
+```powershell
+cd backend
+npm run seed
+```
+
+Bilgisayarında Node yoksa aynı şeyi container'ın içinden de yapabilirsin: `docker compose exec backend npm run seed`
+
+Sonra http://localhost:3001/login adresinden şu hesaplardan biriyle gir (şifre hepsinde `seed-sifre-123`):
+
+| E-posta | Kim | Ne görürsün |
+|---|---|---|
+| `ayse@seed.test` | Topluluk ve kulüp kurucusu | Onay bekleyen başvurular, toplantı oluşturma |
+| `mehmet@seed.test` | Onaylı üye, kulüp üyesi | Kendisine atanmış görev |
+| `zeynep@seed.test` | Onaylı üye, kulübe başvurmuş | Bekleyen kulüp başvurusu |
+| `can@seed.test` | Topluluğa başvurmuş, henüz onaylanmamış | Onay bekleme durumu |
+
+**Moderasyon panelini denemek için** (`/dashboard/moderation`) bir hesabın global rolü `ADMIN` ya da `SUPER_ADMIN`
+olmalı. Bu rolü veren bir ekran yok (bilerek: kimse kendine yetki veremesin). Yerelde Ayşe'yi süper admin yapmak için:
+
+```powershell
+docker compose exec postgres psql -U postgres -d communityhub_ekip -c "update users set roles = 'GUEST,FOUNDER,SUPER_ADMIN' where email = 'ayse@seed.test';"
+```
+
+`-d` kısmına kendi `.env` dosyandaki `DB_DATABASE` değerini yaz. Rol her istekte veritabanından okunduğu için yeniden
+giriş gerekmez; sayfayı yenilemen yeterli. `ADMIN` raporları görüp çözebilir, ban koyup kaldırmak `SUPER_ADMIN` ister.
+
+Betiği iki kez çalıştırmak güvenli: veri zaten varsa hiçbir şey yapmaz. Baştan kurmak için veritabanını sıfırla
+(`docker compose down -v`, **veritabanını siler**) ve tekrar çalıştır. Betik veriyi gerçek API üzerinden oluşturduğu
+için aynı zamanda API'nin baştan sona kullanım örneği: `backend/database/seeds/seed.mjs`.
+
 ## Haftalık ritim
 
 - **Pazartesi, 15 dk:** Herkes 3 şey söyler: ne yaptım, ne yapacağım, nerede takıldım.

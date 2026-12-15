@@ -3,6 +3,7 @@
 import { useEffect, Suspense } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { takeRedirectPath } from "@/lib/auth-redirect";
 
 function CallbackHandler() {
   const router = useRouter();
@@ -17,14 +18,7 @@ function CallbackHandler() {
         redirect: false,
       }).then((response) => {
         if (response?.ok) {
-          // Check for a stored redirect path
-          const savedPath = sessionStorage.getItem("authRedirect");
-          if (savedPath) {
-            sessionStorage.removeItem("authRedirect");
-            router.push(savedPath);
-          } else {
-            router.push("/discover");
-          }
+          router.push(takeRedirectPath());
         } else {
           router.push("/?error=auth-failed");
         }

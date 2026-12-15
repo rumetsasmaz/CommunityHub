@@ -7,6 +7,7 @@ import {
   Param,
   Body,
   UseGuards,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { JwtAuthGuard } from '../../infrastructure/guards/jwt-auth.guard';
@@ -18,6 +19,8 @@ import { AssignRoleDto } from '../../application/dto/assign-role.dto';
 import { UpdateProfileDto } from '../../application/dto/update-profile.dto';
 import { UpdateProfileCommand } from '../../application/commands/update-profile/update-profile.command';
 import { UserResponseDto } from '../../application/dto/user-response.dto';
+import { PublicUserProfileDto } from '../../application/dto/public-user-profile.dto';
+import { GetPublicProfileQuery } from '../../application/queries/get-public-profile/get-public-profile.query';
 import { CurrentUser } from 'src/shared/infrastructure/decorators/current-user.decorator';
 import { Roles } from '../../infrastructure/decorators/roles.decorator';
 
@@ -51,6 +54,18 @@ export class UsersController {
       ),
     );
     return UserResponseDto.fromDomain(user);
+  }
+
+  /**
+   * Başka bir kullanıcının herkese açık profili. Giriş yapmış herkes kullanabilir.
+   * E-posta, roller ve hesap durumu dönmez; tam bilgi için admin'e açık GET /users/:id var.
+   */
+  @Get(':id/profile')
+  async getPublicProfile(
+    // UUID olmayan bir id veritabanına ulaşmadan 400 ile reddedilir (yoksa Postgres hata verir ve 500 döner).
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PublicUserProfileDto> {
+    return this.queryBus.execute(new GetPublicProfileQuery(id));
   }
 
   @Get(':id')

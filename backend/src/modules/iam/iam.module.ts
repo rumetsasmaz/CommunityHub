@@ -32,6 +32,9 @@ import { UsersController } from './presentation/controllers/users.controller';
 import { ApiKeyGeneratorService } from './domain/services/api-key-generator.service';
 
 import { RegisterUserHandler } from './application/commands/register-user/register-user.handler';
+import { RegisterWithEmailHandler } from './application/commands/register-with-email/register-with-email.handler';
+import { LoginWithEmailHandler } from './application/commands/login-with-email/login-with-email.handler';
+import { AuthTokenService } from './application/services/auth-token.service';
 import { AssignRoleHandler } from './application/commands/assign-role/assign-role.handler';
 import { CreateApiKeyHandler } from './application/commands/create-api-key/create-api-key.handler';
 import { RevokeApiKeyHandler } from './application/commands/revoke-api-key/revoke-api-key.handler';
@@ -40,6 +43,7 @@ import { RegenerateApiKeySecretHandler } from './application/commands/regenerate
 import { UpdateProfileHandler } from './application/commands/update-profile/update-profile.handler';
 
 import { GetUserHandler } from './application/queries/get-user/get-user.handler';
+import { GetPublicProfileHandler } from './application/queries/get-public-profile/get-public-profile.handler';
 import { GetApiKeysHandler } from './application/queries/get-api-keys/get-api-keys.handler';
 import { GetApiKeyHandler } from './application/queries/get-api-key/get-api-key.handler';
 import { GetApiKeyUsageHandler } from './application/queries/get-api-key-usage/get-api-key-usage.handler';
@@ -48,6 +52,8 @@ import { CommunitiesModule } from '../communities/communities.module';
 
 const CommandHandlers = [
   RegisterUserHandler,
+  RegisterWithEmailHandler,
+  LoginWithEmailHandler,
   AssignRoleHandler,
   CreateApiKeyHandler,
   RevokeApiKeyHandler,
@@ -57,6 +63,7 @@ const CommandHandlers = [
 ];
 const QueryHandlers = [
   GetUserHandler,
+  GetPublicProfileHandler,
   GetApiKeysHandler,
   GetApiKeyHandler,
   GetApiKeyUsageHandler,
@@ -114,6 +121,7 @@ const QueryHandlers = [
     ScopesGuard,
     ApiKeyThrottlerGuard,
     ApiKeyGeneratorService,
+    AuthTokenService,
     ...CommandHandlers,
     ...QueryHandlers,
   ],

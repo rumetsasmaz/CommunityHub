@@ -14,13 +14,14 @@ import { ClubRoleOrmEntity } from './club-role.orm-entity';
 import { ClubAnnouncementOrmEntity } from './club-announcement.orm-entity';
 
 @Entity('clubs')
-@Index(['tenantId'], { unique: true })
+// Bir toplulukta (tenant) birden fazla kulüp olabilir; bu yüzden benzersiz değil, sadece hızlı sorgu için index.
+@Index(['tenantId'])
 @Index(['tenantApiKey'], { unique: true })
 export class ClubOrmEntity {
   @PrimaryColumn('uuid')
   id: string;
 
-  @Column('uuid', { unique: true })
+  @Column('uuid')
   tenantId: string;
 
   @Column('varchar', { length: 100 })

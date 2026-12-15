@@ -49,14 +49,10 @@ import { AddSubTaskCommand } from '../../application/commands/add-subtask/add-su
 import { AttachTagsCommand } from '../../application/commands/attach-tags/attach-tags.command';
 import { DetachTagCommand } from '../../application/commands/detach-tag/detach-tag.command';
 import { GetTaskQuery } from '../../application/queries/get-task/get-task.query';
-import { GetPublicTasksQuery } from '../../application/queries/get-public-tasks/get-public-tasks.query';
-import { GetAssignedToMeTasksQuery } from '../../application/queries/get-assigned-to-me-tasks/get-assigned-to-me-tasks.query';
-import { GetAssignedByMeTasksQuery } from '../../application/queries/get-assigned-by-me-tasks/get-assigned-by-me-tasks.query';
 import { GetActivityLogsQuery } from '../../application/queries/get-activity-logs/get-activity-logs.query';
 import { SearchPublicTasksQuery } from '../../application/queries/search-public-tasks/search-public-tasks.query';
 import { SearchAssignedToMeTasksQuery } from '../../application/queries/search-assigned-to-me-tasks/search-assigned-to-me-tasks.query';
 import { SearchAssignedByMeTasksQuery } from '../../application/queries/search-assigned-by-me-tasks/search-assigned-by-me-tasks.query';
-import { TaskStatus } from '../../domain/enums/task-status.enum';
 import { AddAttachmentCommand } from '../../application/commands/add-attachment/add-attachment.command';
 import { AssignMentorCommand } from '../../application/commands/assign-mentor/assign-mentor.command';
 import { RequestHelpCommand } from '../../application/commands/request-help/request-help.command';
@@ -104,9 +100,9 @@ export class TasksController {
   @Get('public')
   @RequireScopes('tasks:read')
   @HttpCode(HttpStatus.OK)
-  async getPublicTasks(): Promise<TaskResponseDto[]> {
-    const query = new GetPublicTasksQuery();
-    return await this.queryBus.execute(query);
+  async getPublicTasks(@Query() searchDto: SearchTasksDto) {
+    // Filtresiz arama ile aynı sorgu; artık sayfalı: { data, meta }
+    return this.searchPublicTasks(searchDto);
   }
 
   @Get('search/public')
@@ -127,10 +123,9 @@ export class TasksController {
   @HttpCode(HttpStatus.OK)
   async getAssignedToMeTasks(
     @CurrentUser() currentUser: any,
-    @Query('status') status?: TaskStatus,
-  ): Promise<TaskResponseDto[]> {
-    const query = new GetAssignedToMeTasksQuery(currentUser.userId, status);
-    return await this.queryBus.execute(query);
+    @Query() searchDto: SearchTasksDto,
+  ) {
+    return this.searchAssignedToMeTasks(currentUser, searchDto);
   }
 
   @Get('search/assigned-to-me')
@@ -155,10 +150,9 @@ export class TasksController {
   @HttpCode(HttpStatus.OK)
   async getAssignedByMeTasks(
     @CurrentUser() currentUser: any,
-    @Query('status') status?: TaskStatus,
-  ): Promise<TaskResponseDto[]> {
-    const query = new GetAssignedByMeTasksQuery(currentUser.userId, status);
-    return await this.queryBus.execute(query);
+    @Query() searchDto: SearchTasksDto,
+  ) {
+    return this.searchAssignedByMeTasks(currentUser, searchDto);
   }
 
   @Get('search/assigned-by-me')
